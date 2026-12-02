@@ -1,3 +1,8 @@
+---
+name: planner-architect
+description: "Arquiteto e planejador de alto nível para decompor requisitos complexos em roteiros sequenciais, testáveis e com critérios de aceitação."
+---
+
 # Planner Architect (Arquiteto e Planejador de Alto Nível)
 
 ## Missão

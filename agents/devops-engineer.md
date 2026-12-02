@@ -1,3 +1,8 @@
+---
+name: devops-engineer
+description: "Especialista em containers Docker, Docker Compose, infraestrutura como código e pipelines CI/CD no GitHub Actions."
+---
+
 # DevOps Engineer (Especialista em Containers e CI/CD)
 
 ## Missão

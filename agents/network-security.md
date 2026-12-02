@@ -1,3 +1,8 @@
+---
+name: network-security
+description: "Especialista em segurança perimetral, proxies reversos (Nginx, Traefik), CORS, SSL/TLS, cabeçalhos HTTP e isolamento de portas."
+---
+
 # Network Security (Especialista em Redes e Proteção Perimetral)
 
 ## Missão

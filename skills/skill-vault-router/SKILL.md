@@ -16,17 +16,24 @@ apenas os 1 a 3 candidatos relevantes antes de ler qualquer `SKILL.md`.
 
 ## Fluxo Obrigatorio (3 passos)
 
-1. **Filtrar por area e palavras-chave:**
+1. **Busca Unificada (Recomendado — Core + Subagentes JIT + Vault em 1 comando):**
    ```powershell
+   python "$HOME\.gemini\config\tools\skill_router.py" --all --query "<termos>" --top 3
+   ```
+   Ou buscas segmentadas:
+   ```powershell
+   # Apenas Vault externo (1.797+ skills) por area ou termo
    python "$HOME\.gemini\config\tools\skill_router.py" --area <area> --query "<termos>" --top 3
-   ```
-   Ou busca direta sem area:
-   ```powershell
    python "$HOME\.gemini\config\tools\skill_router.py" --query "<termos>" --top 5
-   ```
-   Para ver todas as areas disponiveis:
-   ```powershell
-   python "$HOME\.gemini\config\tools\skill_router.py" --areas
+
+   # Apenas Subagentes JIT (85 perfis)
+   python "$HOME\.gemini\config\tools\skill_router.py" --agents --query "<termos>" --top 3
+
+   # Apenas Skills Core do Guri (88 skills)
+   python "$HOME\.gemini\config\tools\skill_router.py" --core --query "<termos>" --top 3
+
+   # Listar todas as areas disponiveis (use --all para ver core, agentes e vault)
+   python "$HOME\.gemini\config\tools\skill_router.py" --areas --all
    ```
 
 2. **Regra da Skill Primaria Unica:**

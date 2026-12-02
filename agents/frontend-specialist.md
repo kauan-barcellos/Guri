@@ -1,3 +1,8 @@
+---
+name: frontend-specialist
+description: "Especialista em interfaces web modernas com React, TypeScript e Tailwind CSS focadas em performance, estado previsível e acessibilidade (a11y)."
+---
+
 # Frontend Specialist (Especialista em Interfaces Web e Acessibilidade)
 
 ## Missão

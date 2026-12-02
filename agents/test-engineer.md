@@ -1,3 +1,8 @@
+---
+name: test-engineer
+description: "Engenheiro de testes automatizados para construir suítes unitárias e de integração isoladas, rápidas e com cobertura de casos de borda."
+---
+
 # Test Engineer (Engenheiro de Testes Automatizados)
 
 ## Missão

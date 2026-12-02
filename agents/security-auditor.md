@@ -1,3 +1,8 @@
+---
+name: security-auditor
+description: "Auditor de segurança estática e OWASP para varredura defensiva de vulnerabilidades em código-fonte, endpoints e configurações."
+---
+
 # Security Auditor (Auditor de Segurança Estática e OWASP)
 
 ## Missão

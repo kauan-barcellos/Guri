@@ -1,3 +1,8 @@
+---
+name: api-specialist
+description: "Especialista em design de contratos de API RESTful, validação estrita de esquemas (Pydantic/OpenAPI) e protocolos cliente-servidor."
+---
+
 # API Specialist (Especialista em Design de Contratos de API)
 
 ## Missão
