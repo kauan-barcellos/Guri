@@ -13,8 +13,8 @@ Quando o usuario disser palavras ou frases como:
 ## Procedimento Obrigatorio
 
 1. **Passagem de Turno e Higienizacao:**
-   * Executar o `workspace-janitor` (`python scripts/janitor.py --clean`) para eliminar arquivos temporarios ou caches orfaos.
-   * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` (`python scripts/handoff.py --generate`), registrando pendencias e o proximo passo imediato.
+   * Executar o `workspace-janitor` (`python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`) para eliminar arquivos temporarios ou caches orfaos.
+   * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` (`python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate`), registrando pendencias e o proximo passo imediato.
 
 2. **Revisar e Salvar Aprendizados:**
    * Garantir que novas decisoes de bancada foram indexadas via `decision-distiller` ou registradas em `skills/` e `rules/`.

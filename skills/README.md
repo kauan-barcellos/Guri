@@ -1,6 +1,6 @@
 **[Guri](../README.md)** > **Skills**
 
-# Catálogo de Habilidades Modulares (Skills)
+# Catálogo de Habilidades Modulares (88 Skills)
 
 > [!NOTE]
 > Todas as habilidades abaixo seguem o padrão operacional `SKILL.md`, contendo instruções determinísticas, parâmetros e regras acionadas autonomamente pelo assistente ou via orquestrador.
@@ -61,6 +61,13 @@
 | **`github-repo-inspector`** | [SKILL.md](github-repo-inspector/SKILL.md) | Inspecao e dissecação rapida de repositorios do GitHub com extracao direcionada de codigo sem queimar contexto. Use para analisar bibliotecas abertas, clonar referencias em pasta temporaria e extrair apenas assinaturas de funcoes e exemplos essenciais. |
 | **`git-worktree-helper`** | [SKILL.md](git-worktree-helper/SKILL.md) | Gerenciamento de git worktrees para testes arriscados, spikes de arquitetura e validacoes em diretorios isolados. Use para criar branches de teste isoladas sem alterar a arvore de trabalho principal do projeto. |
 | **`workspace-janitor`** | [SKILL.md](workspace-janitor/SKILL.md) | Higienizacao e faxina sistematica do diretorio de trabalho contra arquivos orfaos, backups de CAD e caches temporarios. Use periodicamente ou antes de commits para identificar lixo de compilacao, logs residuais e relatorios descartaveis. |
+| **`architecture-designer`** | [SKILL.md](architecture-designer/SKILL.md) | Design e revisão de arquitetura de sistemas de alto nível, diagramas arquiteturais e decisões estruturais. |
+| **`frontend-expert`** | [SKILL.md](frontend-expert/SKILL.md) | Desenvolvimento frontend moderno com React/TypeScript, Suspense, lazy loading e padrões de componentes. |
+| **`javascript-pro`** | [SKILL.md](javascript-pro/SKILL.md) | Escrita, depuração e refatoração de JavaScript moderno (ES2023+, async/await, ESM e APIs Node.js). |
+| **`react-expert`** | [SKILL.md](react-expert/SKILL.md) | Construção de aplicações React 18+, Next.js App Router, hooks avançados e gerenciamento de estado. |
+| **`test-master`** | [SKILL.md](test-master/SKILL.md) | Geração de suítes de testes, estratégias de mocking, análise de cobertura e planos de teste. |
+| **`uiux-designer`** | [SKILL.md](uiux-designer/SKILL.md) | Design de componentes de interface, paletas, layouts responsivos e revisão de usabilidade (UX). |
+
 
 ---
 
@@ -86,6 +93,8 @@
 | **`session-handoff`** | [SKILL.md](session-handoff/SKILL.md) | Protocolo de passagem de turno e persistencia de estado entre sessoes via .context/handoff.md. Use ao encerrar tarefas longas, antes de reiniciar a conversa ou ao iniciar uma nova sessao para recuperar o fio da meada. |
 | **`decision-distiller`** | [SKILL.md](decision-distiller/SKILL.md) | Destilador de decisoes de bancada, preferencias tecnicas do usuario e licoes aprendidas em arquivos vivos de contexto. Use apos correcoes de curso do usuario ou ao consolidar escolhas de arquitetura para atualizar a memoria persistente do projeto. |
 | **`plan-executor`** | [SKILL.md](plan-executor/SKILL.md) | Execucao atomica e rastreavel de planos de engenharia passo a passo com checklists e validacao por portao. Use para guiar a implementacao de tarefas complexas mantendo o checklist vivo e validado a cada etapa. |
+| **`skill-vault-router`** | [SKILL.md](skill-vault-router/SKILL.md) | Roteador sob demanda em SQLite FTS5 para consultar por área e palavra-chave o acervo externo de 1.700+ skills (`~/.agents/skills_vault`) sem saturar o contexto. |
+
 
 ---
 
@@ -117,6 +126,8 @@
 | **`lgpd-international-transfer`** | [SKILL.md](lgpd-international-transfer/SKILL.md) | Requisitos e cláusulas padrão para transferência internacional de dados pessoais (Art. 33 da LGPD e Res. ANPD 19/2024). |
 | **`lgpd-legacy-retrofit`** | [SKILL.md](lgpd-legacy-retrofit/SKILL.md) | Estratégias e arquitetura para adequação retroativa de sistemas legados à LGPD. |
 | **`lgpd-eca-digital-minors`** | [SKILL.md](lgpd-eca-digital-minors/SKILL.md) | Requisitos específicos para tratamento de dados pessoais de crianças e adolescentes (Art. 14 da LGPD e ECA Digital / Lei 15.211/2025). |
+| **`secure-code-guardian`** | [SKILL.md](secure-code-guardian/SKILL.md) | Implementação segura de autenticação, autorização, validação de entrada e prevenção de vulnerabilidades OWASP Top 10. |
+
 
 ---
 
@@ -133,6 +144,8 @@
 | **`prompt-promptfoo`** | [SKILL.md](prompt-promptfoo/SKILL.md) | Auditoria, testes de regressão e segurança de prompts (Promptfoo). Use para criar matrizes de avaliação em YAML, comparar modelos e testar resiliência contra injeção de prompt e casos de borda. |
 | **`humanizer`** | [SKILL.md](humanizer/SKILL.md) | | Use when editing or reviewing text to remove AI-generated traces and make it sound more natural and human-like. For detecting and fixing: AI vocabulary (delve, leverage, tapestry), promotional tone, superficial -ing analyses, vague attributions, formatting artifacts (curly quotes, excessive bold), and injecting authentic voice. Based on Wikipedia's "Signs of AI writing" guide maintained by WikiProject AI Cleanup. |
 | **`seu-tom-de-voz`** | [SKILL.md](seu-tom-de-voz/SKILL.md) | Faz o Claude escrever, revisar e avaliar textos com o tom de voz de quem lidera (coordenadores, gerentes, diretores, heads e CEOs), para que soem como a própria pessoa no trabalho e não como texto genérico de IA. Use SEMPRE que o pedido envolver um texto em primeira pessoa que sairá em nome de alguém em cargo de liderança no mundo corporativo (e-mail para a diretoria, cliente ou parceiro, status de projeto, feedback ou comunicado para o time, mensagem no Teams ou Slack, relatório, apresentação, post de LinkedIn, artigo, newsletter, bio, roteiro de vídeo, palestra, legenda de Instagram, carta ao conselho), quando a pessoa disser "escreve no meu tom", "deixa com a minha cara", "isso parece IA", "revisa meu texto", "melhora esse rascunho", "o que acha desse e-mail", ou pedir para calibrar, montar ou atualizar o perfil de voz. Use também quando alguém escrever em nome de um líder (assistente, marketing, comunicação), mesmo que ninguém mencione voz ou tom. |
+| **`prompt-master`** | [SKILL.md](prompt-master/SKILL.md) | Geração e refatoração de prompts otimizados para ferramentas de IA sob solicitação explícita do usuário. |
+
 
 ---
 

@@ -1,21 +1,50 @@
 {
   "plugins": {
-    "google-antigravity-sdk": {
-      "enabled": true
+    "chemistry": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/chemistry",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.0.3"
+      },
+      "enabled": false
     },
-    "prompt_master": {
+    "genomics": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/genomics",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.0.2"
+      },
+      "enabled": false
+    },
+    "google-antigravity-sdk": {
       "enabled": true
     },
     "python_refactoring": {
       "enabled": true
     },
-    "science": {
-      "enabled": true,
+    "science-overview": {
       "installedFrom": {
-        "id": "antigravity-plugins-official/plugin/science",
+        "id": "antigravity-plugins-official/plugin/science-overview",
         "marketplace": "antigravity-plugins-official",
-        "version": "1.4.0"
-      }
+        "version": "1.0.0"
+      },
+      "enabled": false
+    },
+    "scientific-literature": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/scientific-literature",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.1.0"
+      },
+      "enabled": false
+    },
+    "structural-biology": {
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/structural-biology",
+        "marketplace": "antigravity-plugins-official",
+        "version": "1.0.3"
+      },
+      "enabled": false
     },
     "swarm": {
       "enabled": true

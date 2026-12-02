@@ -8,7 +8,7 @@
 [![Language](https://img.shields.io/badge/Idioma-pt--BR-blue?style=for-the-badge)](https://github.com/kauan-barcellos/Guri)
 [![Antigravity](https://img.shields.io/badge/Powered%20By-Antigravity%20CLI-blueviolet?style=for-the-badge)](https://antigravity.google)
 [![Subagents](https://img.shields.io/badge/Subagentes-85%20Especialistas-orange?style=for-the-badge)](agents/README.md)
-[![Skills](https://img.shields.io/badge/Skills-78%20Modulares-success?style=for-the-badge)](skills/README.md)
+[![Skills](https://img.shields.io/badge/Skills-88%20Modulares-success?style=for-the-badge)](skills/README.md)
 [![KiCad](https://img.shields.io/badge/CAD-KiCad%2010.0-314CB6?style=for-the-badge&logo=kicad&logoColor=white)](https://kicad.org)
 [![Embedded](https://img.shields.io/badge/Firmware-ESP32%20%7C%20STM32%20%7C%20Arduino-00979D?style=for-the-badge)](skills/README.md#firmware-e-sistemas-embarcados-esp32-stm32-e-arduino)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
@@ -85,10 +85,23 @@ Construída em Python nativo sem dependências externas, economiza de 40% a 100%
 * `sync.bat [mensagem]`: Commita e sincroniza automaticamente com o repositório remoto.
 
 ---
+---
+
+## 🛠️ Bancada 3D (FreeCAD MCP), Ferramentas e Plugins
+
+* **Modelagem Paramétrica FreeCAD:** Construção passo a passo em `PartDesign` conectada via servidor MCP (`mcp_config.json`, porta 9875) ou via orquestrador [tools/guri_cad.py](tools/guri_cad.py), mantendo arquivos nativos `.FCStd` e pranchas TechDraw.
+* **Ferramentas Locais ([tools/README.md](tools/README.md)):**
+  - `tools/gdocs.py`: cliente CLI para leitura e edição no Google Docs/Drive.
+  - `tools/guri_cad.py`: cliente RPC e fallback headless (`FreeCADCmd.exe`) para FreeCAD.
+  - `tools/skill_router.py`: roteador SQLite FTS5 por área/função para consultar sob demanda o acervo externo de 1.700+ skills (`~/.agents/skills_vault`).
+* **Diretrizes Globais ([rules/README.md](rules/README.md)):** Ponto de entrada ativo em [AGENTS.md](AGENTS.md), consolidando tom de voz, regras anti-IA, estratégia de pesquisa, padrões de hardware/CAD e rotina de encerramento.
+* **Plugins Ativos (`plugins/`):** `google-antigravity-sdk`, `python_refactoring` e o plugin interno `swarm` em `config.json` (os plugins de ciência permanecem instalados porém desabilitados para economizar contexto).
+
+---
 
 ## 💻 Instalação Automática em Qualquer Máquina
 
-Para implantar o Guri em um novo computador com Windows, configurando todo o cérebro central, os 85 subagentes, 78 skills modulares e os atalhos de terminal:
+Para implantar o Guri em um novo computador com Windows, configurando todo o cérebro central, os 85 subagentes, 88 skills modulares e os atalhos de terminal:
 
 ### Instalação Direta via Web (PowerShell)
 Abra o PowerShell na máquina nova e execute o comando abaixo (sem necessidade de clonar manualmente):

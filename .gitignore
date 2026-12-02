@@ -11,3 +11,6 @@ projects/
 .migrated
 .DS_Store
 Thumbs.db
+
+# Credenciais locais de plugins
+auth.json

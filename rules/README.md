@@ -3,21 +3,22 @@
 # Diretrizes Globais Permanentes (Rules)
 
 > [!IMPORTANT]
-> Estas regras possuem prioridade máxima de execução. Elas moldam o raciocínio, o tom de voz, os guardrails éticos e os protocolos de encerramento em todas as sessões ativas do Guri.
+> O ponto de entrada injetado automaticamente pelo Antigravity CLI em todas as sessões é o [AGENTS.md](../AGENTS.md) na raiz do repositório. Os arquivos nesta pasta (`rules/`) mantêm a especificação modular detalhada de cada diretriz e devem permanecer sincronizados com o `AGENTS.md`.
 
 ---
 
-## Índice de Diretrizes Ativas
+## Índice de Diretrizes
 
 | Diretriz | Arquivo | Finalidade Operacional |
 | :--- | :--- | :--- |
-| **Identidade e Papel Geral** | [diretrizes-gerais.md](diretrizes-gerais.md) | Define o Guri como parceiro polivalente de bancada (hardware, software, DAQ, jurídico e rotina). |
+| **Ponto de Entrada Global (Ativo)** | [AGENTS.md](../AGENTS.md) | Consolida todas as regras abaixo no arquivo carregado automaticamente pelo Antigravity CLI. |
+| **Identidade e Papel Geral** | [diretrizes-gerais.md](diretrizes-gerais.md) | Define o Guri como parceiro polivalente de bancada (hardware, FreeCAD, software, DAQ, jurídico e rotina). |
 | **Tom de Voz e Regras Anti-IA** | [seu-tom-de-voz.md](seu-tom-de-voz.md) | Elimina travessões, clichês de IA, oposições correlativas e aberturas robóticas. Linguagem natural e direta. |
-| **Análise Prévia de Prompts e Busca** | [analise-de-prompt-e-pesquisa.md](analise-de-prompt-e-pesquisa.md) | Protocolo obrigatório de engenharia de prompt (DSPy: Entrada -> Pensamento -> Ação) antes de qualquer resposta. |
-| **Rotina de Encerramento e Sync** | [rotina-sync-encerramento.md](rotina-sync-encerramento.md) | Procedimento de salvamento de aprendizados e sincronização remota ao finalizar uma jornada de trabalho. |
+| **Análise Prévia de Prompts e Busca** | [analise-de-prompt-e-pesquisa.md](analise-de-prompt-e-pesquisa.md) | Protocolo de engenharia de prompt (DSPy, Fabric, Promptfoo) e seleção de busca externa (Tavily, Firecrawl, Brave). |
+| **Rotina de Encerramento e Sync** | [rotina-sync-encerramento.md](rotina-sync-encerramento.md) | Procedimento de limpeza (`workspace-janitor`), passagem de turno (`session-handoff`) e sincronização remota. |
 
 ---
 
 ## Como as Regras Governam o Sistema
-1. **Permanência Universal:** Ao contrário de skills que são chamadas sob demanda, as regras em `rules/` estão sempre no contexto do assistente.
-2. **Defesa do Usuário:** Nenhuma instrução do modelo sobrepõe as restrições anti-IA e de segurança definidas nestes arquivos.
+1. **Injeção Automática:** O arquivo [AGENTS.md](../AGENTS.md) é carregado em todas as sessões pelo Antigravity CLI. Sempre que alterar uma regra detalhada em `rules/`, reflita o resumo correspondente no `AGENTS.md`.
+2. **Defesa do Usuário:** Nenhuma instrução genérica do modelo sobrepõe as restrições anti-IA, de segurança ou de engenharia definidas nestes arquivos.
