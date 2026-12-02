@@ -1,37 +1,41 @@
-﻿# Session Handoff: Base Google Docs, Diretriz FreeCAD PartDesign e Scope Encoder (FPSO)
+﻿# Session Handoff: Ecossistema Google, CAD Paramétrico, KiCad JLCPCB e Scope Encoder (FPSO)
 
 ## 1. Metadados da Sessão
-* Data/Hora: 2026-12-02 10:46
+* Data/Hora: 2026-12-02 11:32
 * Branch Git: main
 * Responsável: Guri / Laboratório de Instrumentação
-* Status: Repositório sincronizado, base Google Docs pronta, diretriz CAD atualizada e `scope_encoder.py` calibrado na bancada
+* Status: Repositório sincronizado, ferramentas Google/CAD/KiCad instaladas sem conflito e `scope_encoder.py` calibrado na bancada
 
 ## 2. O que foi Concluído na Sessão
 * [x] **Correção do Git SSL para Sincronização Remota:**
   - Configurado `git config --global http.sslBackend openssl`, eliminando o erro `schannel: SEC_E_UNTRUSTED_ROOT` mantendo a validação SSL ativa.
-  - Validados `git fetch origin` e `git push --dry-run origin main` no repositório central do Guri.
-* [x] **Base de Integração Direta com Google Docs:**
-  - Instaladas as bibliotecas oficiais do Google no Python (`google-api-python-client`, `google-auth-httplib2`, `google-auth-oauthlib`).
-  - Criado o cliente CLI `gdocs.py` (salvo em `Aquisição/scripts/gdocs.py` e espelhado em `tools/gdocs.py` no repositório do Guri), com suporte a OAuth 2.0 Desktop (`credentials.json`) e Conta de Serviço (`service_account.json`).
-  - Criada a pasta `C:\Users\kauam.barcellos\.gemini\gdocs` aguardando o arquivo JSON de credencial do Google Cloud.
-* [x] **Nova Diretriz Permanente de CAD FreeCAD (`rules/diretrizes-gerais.md`):**
-  - Verificado que o FreeCAD MCP (`rpc_server.py`) suporta modelagem paramétrica completa em **PartDesign** via `execute_code`.
-  - Fixada a regra de **Rastreabilidade Total**: toda peça modelada deve ser construída em `PartDesign` (`Body` + `Sketcher` parametrizado + `Pad`/`Pocket`/`Revolution`/`Hole`/`Fillet`/`Chamfer`), evitando sólidos congelados `Part::Feature` (exceção apenas para STEP importado de fabricante e fixadores Fasteners).
+* [x] **Base Google Docs / Google Workspace:**
+  - Bibliotecas oficiais instaladas no Python 3.14 (`google-api-python-client`, `google-auth-httplib2`, `google-auth-oauthlib`).
+  - Cliente CLI `gdocs.py` salvo em `tools/gdocs.py` e em `Aquisição/scripts/gdocs.py` (credenciais em `C:\Users\kauam.barcellos\.gemini\gdocs`).
+  - `googleworkspace/cli` (`gws 0.22.5`) instalado globalmente via npm.
+  - `taylorwilsdon/google_workspace_mcp` (`workspace-mcp 2.8.0`) instalado em venv isolado Python 3.13: `C:\Users\kauam.barcellos\.gemini\venvs\gws-mcp`.
+* [x] **CAD Paramétrico e Nova Diretriz FreeCAD (`rules/diretrizes-gerais.md`):**
+  - Regra de **Rastreabilidade Total** registrada: toda peça modelada no FreeCAD deve ser construída em **PartDesign** (`Body` + `Sketcher` com cotas reais + `Pad`/`Pocket`/`Revolution`/`Hole`/`Fillet`/`Chamfer`) via `execute_code` do MCP, evitando sólidos congelados `Part::Feature`.
+  - `gumyr/build123d` (`0.13.0`, OCP `8.0.1`) instalado e validado em `C:\Users\kauam.barcellos\.gemini\venvs\cad-build123d`.
+  - `CadQuery/cadquery` (`2.8.0`, OCP `7.9.3`) instalado e validado em `C:\Users\kauam.barcellos\.gemini\venvs\cad-cadquery`.
+  - `neka-nat/freecad-mcp` mantido de fora para evitar conflito na porta `9875` com o servidor RPC FreeCAD MCP já configurado do Guri.
+* [x] **Hardware (KiCad 10 + JLCPCB):**
+  - `Bouni/kicad-jlcpcb-tools` instalado em `C:\Users\kauam.barcellos\Documents\KiCad\10.0\scripting\plugins\kicad-jlcpcb-tools`.
+  - `INTI-CMNB/KiBot` descartado no Windows nativo por exigir `wxPython`/`pcbnew`/`Xvfb` (Linux/Docker); cobertura de fabricação mantida via MCP do KiCad + `kicad-jlcpcb-tools`.
 * [x] **Análise, Correções e Calibração do `scope_encoder.py` (`Documents/2609/Servidor_REV07-FPSO/scope_encoder.py`):**
-  - Sequência de configuração da quadratura na LabJack T7 consolidada em uma única chamada `ljm.eWriteNames` + limpeza inicial via `DIO0_EF_READ_A_AND_RESET`.
-  - Corrigida condição de corrida no botão Zerar (`geracao` + timestamp dentro do lock) e inicialização automática de `offset` na primeira leitura.
-  - Adicionado aviso visual de perda de comunicação no cabeçalho após `1.5 s` sem leitura válida.
-  - Estabilização da velocidade inicial (`DT_MIN_VEL_S = 0.05 s`), `FPS_TELA = 30`, folga de `1.5x` na `deque` e margem esquerda dinâmica via `fontMetrics()`.
-  - Calibração física confirmada na bancada: `REDUCAO = 95.2` (~190.400 passos por volta completa real do pinhão de 190 mm / Ø 60,48 mm), sentido horário configurado como **Avanço (+)** (`INVERTER_SENTIDO = True`).
-  - Layout ajustado com 3 gráficos (**Passos (Encoder)**, **Revoluções (Motor)** e **Velocidade (mm/s)**), eliminando o degrau na borda esquerda usando histórico anterior a `t_corte` e suavizando a velocidade com `JANELA_VEL_S = 0.50 s`.
-  - Cabeçalho exibindo Passos, Motor (rev), Pinhão (rev), Deslocamento real (mm), Velocidade real (mm/s), Ø/redução e sentido.
-  - Encerramento limpo ao fechar a janela (thread, timer, LabJack T7 e saída do app quando standalone).
+  - Configuração atômica da quadratura na LabJack T7 (`ljm.eWriteNames`) + limpeza inicial (`DIO0_EF_READ_A_AND_RESET`).
+  - Race condition no Zerar corrigida (`geracao` + timestamp dentro do lock), offset inicial automático e aviso visual de perda de comunicação após `1.5 s`.
+  - Calibração física confirmada: `REDUCAO = 95.2` (~190.400 passos/volta do pinhão de 190 mm / Ø 60,48 mm), `INVERTER_SENTIDO = True` (horário = Avanço +), `FPS_TELA = 30`, `JANELA_VEL_S = 0.50 s`.
+  - 3 gráficos (**Passos (Encoder)**, **Revoluções (Motor)** e **Velocidade (mm/s)** sem degrau na borda esquerda) + cabeçalho completo com Motor, Pinhão, Deslocamento (mm) e Velocidade (mm/s) + encerramento limpo ao fechar a janela.
 
-## 3. Estado Atual dos Arquivos
-* **Repositório Central do Guri:** `C:\Users\kauam.barcellos\.gemini\config` (branch `main`, sincronizado com GitHub).
-* **Cliente Google Docs:** `tools/gdocs.py` e `C:\Users\kauam.barcellos\Documents\SPG2607\Aquisição\scripts\gdocs.py`.
-* **Monitor de Encoder (FPSO):** `C:\Users\kauam.barcellos\Documents\2609\Servidor_REV07-FPSO\scope_encoder.py`.
+## 3. Caminhos de Referência dos Ambientes Isolados
+* **Google Workspace CLI:** `gws` (global no PATH)
+* **Google Workspace MCP:** `C:\Users\kauam.barcellos\.gemini\venvs\gws-mcp\Scripts\workspace-mcp.exe`
+* **build123d (Python 3.13):** `C:\Users\kauam.barcellos\.gemini\venvs\cad-build123d\Scripts\python.exe`
+* **CadQuery (Python 3.13):** `C:\Users\kauam.barcellos\.gemini\venvs\cad-cadquery\Scripts\python.exe`
+* **KiCad 10 JLCPCB Tools:** `C:\Users\kauam.barcellos\Documents\KiCad\10.0\scripting\plugins\kicad-jlcpcb-tools`
+* **Credenciais Google Docs:** `C:\Users\kauam.barcellos\.gemini\gdocs`
 
 ## 4. Próximos Passos Possíveis
-* Salvar `credentials.json` ou `service_account.json` em `C:\Users\kauam.barcellos\.gemini\gdocs` quando for iniciar a edição do Google Doc.
-* Continuar monitoramento do motor no `scope_encoder.py` (e adicionar gravação de log CSV se necessário).
+* Salvar `credentials.json` (ou `service_account.json`) em `C:\Users\kauam.barcellos\.gemini\gdocs` para iniciar a edição do Google Doc.
+* Testar o plugin `kicad-jlcpcb-tools` no PCB Editor do KiCad 10.
