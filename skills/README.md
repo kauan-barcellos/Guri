@@ -1,6 +1,6 @@
 **[Guri](../README.md)** > **Skills**
 
-# Catálogo de Habilidades Modulares (88 Skills)
+# Catálogo de Habilidades Modulares (89 Skills)
 
 > [!NOTE]
 > Todas as habilidades abaixo seguem o padrão operacional `SKILL.md`, contendo instruções determinísticas, parâmetros e regras acionadas autonomamente pelo assistente ou via orquestrador.
@@ -156,6 +156,7 @@
 | **`matplotlib`** | [SKILL.md](matplotlib/SKILL.md) | Low-level plotting library for full customization. Use when you need fine-grained control over every plot element, creating novel plot types, or integrating with specific scientific workflows. Export to PNG/PDF/SVG for publication. For quick statistical plots use seaborn; for interactive plots use plotly; for publication-ready multi-panel figures with journal styling, use scientific-visualization. |
 | **`geopandas`** | [SKILL.md](geopandas/SKILL.md) | Guidance and local audit tools for Python workflows that directly use GeoPandas GeoSeries, GeoDataFrame, spatial operations, or vector-data I/O. |
 | **`advogado-especialista`** | [SKILL.md](advogado-especialista/SKILL.md) | 'Advogado especialista em todas as areas do Direito brasileiro: familia, criminal, trabalhista, tributario, consumidor, imobiliario, empresarial, civil e constitucional.' |
+| **`unlimited-svg`** | [SKILL.md](unlimited-svg/SKILL.md) | Vetorização local de imagens raster (logos, gráficos, diagramas, desenhos técnicos e fotos) para SVG editável usando o modelo aberto Unlimited-SVG do Baidu (licença MIT), com suporte a Mac Apple Silicon (MLX 8-bit) e Windows/Linux (NVIDIA). |
 
 ---
 
