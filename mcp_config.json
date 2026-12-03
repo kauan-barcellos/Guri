@@ -25,6 +25,22 @@
       "args": [
         "C:\\Users\\kauam.barcellos\\AppData\\Roaming\\npm\\node_modules\\@sbroenne\\mcp-server-excel\\bin\\mcp-excel.js"
       ]
+    },
+    "google-workspace": {
+      "command": "C:\\Users\\kauam.barcellos\\AppData\\Roaming\\Python\\Python314\\Scripts\\uvx.exe",
+      "args": [
+        "workspace-mcp",
+        "--single-user",
+        "--tools",
+        "docs",
+        "drive",
+        "sheets",
+        "slides",
+        "forms"
+      ],
+      "env": {
+        "GOOGLE_CLIENT_SECRET_PATH": "C:\\Users\\kauam.barcellos\\.gemini\\gdocs\\credentials.json"
+      }
     }
   }
 }
