@@ -1,4 +1,4 @@
-{
+﻿{
   "guri-mascote": {
     "enabled": true,
     "SessionStart": [
@@ -15,16 +15,11 @@
         "timeout": 5
       }
     ],
-    "PreToolUse": [
+    "PostInvocation": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python skills/guri-core/mascote/guri_estado.py trabalhando",
-            "timeout": 5
-          }
-        ]
+        "type": "command",
+        "command": "python skills/guri-core/mascote/guri_estado.py trabalhando",
+        "timeout": 5
       }
     ],
     "PostToolUse": [
@@ -42,7 +37,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "python skills/guri-core/mascote/guri_estado.py pronto",
+        "command": "python skills/guri-core/mascote/guri_estado.py stop",
         "timeout": 5
       }
     ]

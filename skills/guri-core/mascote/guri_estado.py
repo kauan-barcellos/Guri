@@ -5,9 +5,8 @@ from pathlib import Path
 
 
 def main() -> int:
-    estado = sys.argv[1] if len(sys.argv) > 1 else "ocioso"
+    modo = sys.argv[1] if len(sys.argv) > 1 else "ocioso"
 
-    # Le o payload JSON enviado pelo hook do agy no stdin (se houver)
     payload = {}
     try:
         if not sys.stdin.isatty():
@@ -17,13 +16,17 @@ def main() -> int:
     except Exception:
         payload = {}
 
-    # Deteccao automatica de erro em PostToolUse
-    if estado == "post_tool":
-        texto = json.dumps(payload, ensure_ascii=False).lower()
-        if any(tok in texto for tok in ('"iserror": true', '"error":', "exit code 1", "traceback")):
-            estado = "erro"
-        else:
-            estado = "pensando"
+    estado = modo
+    saida = {}
+
+    if modo == "post_tool":
+        erro = payload.get("error")
+        estado = "erro" if erro else "trabalhando"
+    elif modo == "stop":
+        motivo = str(payload.get("terminationReason", "")).upper()
+        erro = payload.get("error")
+        estado = "erro" if (erro or motivo == "ERROR") else "pronto"
+        saida = {"decision": "stop"}
 
     pasta_runtime = Path.home() / ".guri"
     pasta_runtime.mkdir(parents=True, exist_ok=True)
@@ -34,8 +37,7 @@ def main() -> int:
     tmp_estado.write_text(json.dumps(dados), encoding="utf-8")
     tmp_estado.replace(arq_estado)
 
-    # Contrato obrigatorio de hooks do Antigravity CLI: JSON valido em stdout
-    print("{}")
+    print(json.dumps(saida))
     return 0
 
 
