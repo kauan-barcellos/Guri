@@ -1,0 +1,50 @@
+{
+  "guri-mascote": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python skills/guri-core/mascote/guri_estado.py ocioso",
+        "timeout": 5
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python skills/guri-core/mascote/guri_estado.py pensando",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python skills/guri-core/mascote/guri_estado.py trabalhando",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python skills/guri-core/mascote/guri_estado.py post_tool",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python skills/guri-core/mascote/guri_estado.py pronto",
+        "timeout": 5
+      }
+    ]
+  }
+}
