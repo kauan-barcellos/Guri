@@ -5,7 +5,9 @@ param(
     [ValidateSet("boina", "capacete", "fone", "festa", "capelo", "coroa", "gorro", "chef", "nenhuma")]
     [string]$Roupa = "boina",
 
-    [int]$Porta = 4173
+    [int]$Porta = 4173,
+
+    [switch]$ApenasSeFechado
 )
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -34,10 +36,19 @@ if (-not $aberto) {
 
 if ($Modo -eq "janela") {
     $url = "http://127.0.0.1:$Porta/guri.html?janela&roupa=$Roupa"
+
+    if ($ApenasSeFechado) {
+        $jaAberta = Get-Process msedge -ErrorAction SilentlyContinue |
+            Where-Object { $_.MainWindowTitle -like "*Mascote SVG*" }
+        if ($jaAberta) {
+            return
+        }
+    }
+
     $edge = Get-Command msedge -ErrorAction SilentlyContinue
     if (-not $edge) {
         $edgePaths = @(
-            "$env:ProgramFiles (x86)\Microsoft\Edge\Application\msedge.exe",
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
             "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
         )
         foreach ($p in $edgePaths) {
@@ -48,7 +59,7 @@ if ($Modo -eq "janela") {
     }
 
     if ($edge) {
-        Start-Process -FilePath $edge -ArgumentList "--app=$url --window-size=320,360"
+        Start-Process -FilePath $edge -ArgumentList "--app=$url", "--window-size=320,360"
     } else {
         Start-Process $url
     }
