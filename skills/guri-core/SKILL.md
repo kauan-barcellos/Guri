@@ -41,7 +41,7 @@ Os hooks em `~/.gemini/config/hooks.json` chamam `mascote/guri_estado.py` automa
 
 ## 🚀 3. Stack de Terminal Moderna (`terminal/`)
 O módulo `terminal/guri_terminal.ps1` (carregado automaticamente pelo `$PROFILE` do PowerShell) integra:
-* **Starship** (`terminal/starship.toml` com paleta ciano/verde do Guri), **Zoxide** (`z` / `zi`), **Atuin** (`Ctrl+R`), **fzf** + **fd** + **bat** (`ff` com preview colorido e `ver`), **eza** (`ll`, `la`, `lt`), **Terminal-Icons**, **Glow** (`md`), **Yazi** (`y` mudando o diretório ao sair), **Lazygit** (`lg`), **GitHub CLI** (`gh`) e **guri-mascote**.
+* **Starship** (`terminal/starship.toml` com paleta ciano/verde do Guri), **Zoxide** (`z` / `zi`), **Atuin** (`Ctrl+R`), **fzf** + **fd** + **bat** (`ff` com preview colorido e `ver`), **eza** (`ll`, `la`, `lt`), **Terminal-Icons**, **Glow** (`ler`), **Yazi** (`y` mudando o diretório ao sair), **Lazygit** (`lg`), **GitHub CLI** (`gh`) e **guri-mascote**.
 * **Fonte:** `CaskaydiaCove Nerd Font` configurada no Windows Terminal.
 * **Delta** configurado globalmente no Git (`core.pager = delta`, lado a lado com numeração de linhas).
 

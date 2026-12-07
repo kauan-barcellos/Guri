@@ -66,7 +66,7 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
 }
 
 if (Get-Command glow -ErrorAction SilentlyContinue) {
-    function md { glow -p @args }
+    function ler { glow -p @args }
 }
 
 if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorAction SilentlyContinue)) {
