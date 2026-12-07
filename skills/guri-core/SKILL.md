@@ -39,7 +39,14 @@ Os hooks em `~/.gemini/config/hooks.json` chamam `mascote/guri_estado.py` automa
 
 ---
 
-## 🚀 3. Como Executar o Guri em Qualquer Máquina
+## 🚀 3. Stack de Terminal Moderna (`terminal/`)
+O módulo `terminal/guri_terminal.ps1` (carregado automaticamente pelo `$PROFILE` do PowerShell) integra:
+* **Starship** (`terminal/starship.toml` com paleta ciano/verde do Guri), **Zoxide** (`z` / `zi`), **Atuin** (`Ctrl+R`), **fzf** + **fd** + **bat** (`ff` com preview colorido e `ver`), **Yazi** (`y` mudando o diretório ao sair), **Lazygit** (`lg`) e **guri-mascote**.
+* **Delta** configurado globalmente no Git (`core.pager = delta`, lado a lado com numeração de linhas).
+
+---
+
+## ⚡ 4. Como Executar o Guri em Qualquer Máquina
 
 Basta chamar o launcher:
 * No Windows PowerShell:

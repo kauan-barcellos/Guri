@@ -49,6 +49,7 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
 * **Google Docs (`tools/gdocs.py`):** Cliente CLI oficial em `$HOME\.gemini\config\tools\gdocs.py` para leitura e edição de documentos no Google Docs/Drive.
 * **FreeCAD CLI/RPC (`tools/guri_cad.py`):** Orquestrador de modelagem 3D passo a passo via RPC (porta 9875) com fallback headless via `FreeCADCmd.exe`.
 * **Roteador de Skills Externas (`tools/skill_router.py`):** Busca SQLite FTS5 por área/função no acervo `~/.agents/skills_vault` sem saturar o contexto inicial.
+* **Stack CLI Moderna (Padrão do Terminal):** Preferir sempre `rg` (ripgrep) no lugar de `Select-String`/`grep`, `fd` no lugar de buscas recursivas lentas, `bat` para visualização formatada, `delta` no `git diff`, `lazygit` (`lg`), `zoxide` (`z`), `fzf` (`ff`), `yazi` (`y`), `starship` (tema em `skills/guri-core/terminal/starship.toml`) e `atuin` (histórico SQLite).
 
 ---
 
