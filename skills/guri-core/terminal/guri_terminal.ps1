@@ -45,13 +45,28 @@ if (Get-Command yazi -ErrorAction SilentlyContinue) {
     }
 }
 
-# 6. Atalhos praticos do dia a dia
+# 6. Terminal-Icons (icones coloridos no ls / dir nativo)
+if (Get-Module -ListAvailable -Name Terminal-Icons) {
+    Import-Module Terminal-Icons -ErrorAction SilentlyContinue
+}
+
+# 7. Atalhos praticos do dia a dia
 if (Get-Command lazygit -ErrorAction SilentlyContinue) {
     Set-Alias -Name lg -Value lazygit -Scope Global
 }
 
 if (Get-Command bat -ErrorAction SilentlyContinue) {
     function ver { bat --paging=never @args }
+}
+
+if (Get-Command eza -ErrorAction SilentlyContinue) {
+    function ll { eza --long --icons --git --group-directories-first @args }
+    function la { eza --long --all --icons --git --group-directories-first @args }
+    function lt { eza --tree --level=2 --icons --git-ignore @args }
+}
+
+if (Get-Command glow -ErrorAction SilentlyContinue) {
+    function md { glow -p @args }
 }
 
 if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorAction SilentlyContinue)) {
