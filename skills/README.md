@@ -1,6 +1,6 @@
 **[Guri](../README.md)** > **Skills**
 
-# Catálogo de Habilidades Modulares (89 Skills)
+# Catálogo de Habilidades Modulares (91 Skills)
 
 > [!NOTE]
 > Todas as habilidades abaixo seguem o padrão operacional `SKILL.md`, contendo instruções determinísticas, parâmetros e regras acionadas autonomamente pelo assistente ou via orquestrador.
@@ -88,12 +88,13 @@
 | **`continuous-learning-v2`** | [SKILL.md](continuous-learning-v2/SKILL.md) | Motor de instintos e aprendizado contínuo (baseado em affaan-m/ECC). Observa correções do usuário, extrai instintos atômicos com pontuação de confiança e evolui lições validadas em regras permanentes. |
 | **`agent-memory`** | [SKILL.md](agent-memory/SKILL.md) | Padrão de arquitetura de memória persistente validado (baseado em sunnyvempati/agent-memory-skill e memodb-io/Acontext). Use para registrar decisões de hardware, pinouts, escolhas de componentes e preferências do usuário em arquivos de estado vivos. |
 | **`task-decomposition-and-tracking`** | [SKILL.md](task-decomposition-and-tracking/SKILL.md) | Decomposicao atomica de tarefas e rastreamento persistente de progresso via checklist vivo. Use em solicitacoes de multiplos passos para estruturar o roadmap, evitar esquecimento de etapas e reportar status claro. |
-| **`guri-core`** | [SKILL.md](guri-core/SKILL.md) | Núcleo de inicialização, identidade visual e banner do assistente Guri. Contém o script de inicialização do terminal (banner.py), as frases descontraídas de boas-vindas e os comandos de inicialização para qualquer máquina. |
+| **`guri-core`** | [SKILL.md](guri-core/SKILL.md) | Núcleo de inicialização, identidade visual, banner (`banner.py`), mascote 100% SVG animado com roupas (Boina Gaúcha, Capacete) e integração via `hooks.json` do Antigravity CLI (`agy`). |
 | **`project-architect`** | [SKILL.md](project-architect/SKILL.md) | Engenharia guiada por especificacao e planejamento arquitetural formal (Spec-Driven Development). Use antes de iniciar qualquer funcionalidade ou projeto complexo para congelar requisitos no SPEC.md e evitar retrabalho. |
 | **`session-handoff`** | [SKILL.md](session-handoff/SKILL.md) | Protocolo de passagem de turno e persistencia de estado entre sessoes via .context/handoff.md. Use ao encerrar tarefas longas, antes de reiniciar a conversa ou ao iniciar uma nova sessao para recuperar o fio da meada. |
 | **`decision-distiller`** | [SKILL.md](decision-distiller/SKILL.md) | Destilador de decisoes de bancada, preferencias tecnicas do usuario e licoes aprendidas em arquivos vivos de contexto. Use apos correcoes de curso do usuario ou ao consolidar escolhas de arquitetura para atualizar a memoria persistente do projeto. |
 | **`plan-executor`** | [SKILL.md](plan-executor/SKILL.md) | Execucao atomica e rastreavel de planos de engenharia passo a passo com checklists e validacao por portao. Use para guiar a implementacao de tarefas complexas mantendo o checklist vivo e validado a cada etapa. |
 | **`skill-vault-router`** | [SKILL.md](skill-vault-router/SKILL.md) | Roteador sob demanda em SQLite FTS5 para consultar por área e palavra-chave o acervo externo de 1.700+ skills (`~/.agents/skills_vault`) sem saturar o contexto. |
+| **`organizador-documentos`** | [SKILL.md](organizador-documentos/SKILL.md) | Auditoria profunda e organização transacional de pastas de engenharia e documentos (Ano -> Projeto SPG -> Tipo), extraindo datas reais e códigos SPG com validação SHA-256 e rollback. |
 
 
 ---
@@ -142,7 +143,7 @@
 | **`prompt-dspy`** | [SKILL.md](prompt-dspy/SKILL.md) | Engenharia de prompt programática e declarativa (Stanford DSPy). Use para estruturar pedidos complexos em assinaturas formais (Input -> Thought -> Output), encadeamento Chain-of-Thought / ReAct e otimização algorítmica de instruções. |
 | **`prompt-fabric`** | [SKILL.md](prompt-fabric/SKILL.md) | Padrões modulares de prompt (Fabric Patterns) para estruturação atômica de tarefas. Use para decompor pedidos do usuário em etapas cirúrgicas (extrair sabedoria, analisar argumentos, gerar resumos técnicos, auditar código). |
 | **`prompt-promptfoo`** | [SKILL.md](prompt-promptfoo/SKILL.md) | Auditoria, testes de regressão e segurança de prompts (Promptfoo). Use para criar matrizes de avaliação em YAML, comparar modelos e testar resiliência contra injeção de prompt e casos de borda. |
-| **`humanizer`** | [SKILL.md](humanizer/SKILL.md) | | Use when editing or reviewing text to remove AI-generated traces and make it sound more natural and human-like. For detecting and fixing: AI vocabulary (delve, leverage, tapestry), promotional tone, superficial -ing analyses, vague attributions, formatting artifacts (curly quotes, excessive bold), and injecting authentic voice. Based on Wikipedia's "Signs of AI writing" guide maintained by WikiProject AI Cleanup. |
+| **`humanizer`** | [SKILL.md](humanizer/SKILL.md) | Use when editing or reviewing text to remove AI-generated traces and make it sound more natural and human-like. For detecting and fixing: AI vocabulary (delve, leverage, tapestry), promotional tone, superficial -ing analyses, vague attributions, formatting artifacts (curly quotes, excessive bold), and injecting authentic voice. Based on Wikipedia's "Signs of AI writing" guide maintained by WikiProject AI Cleanup. |
 | **`seu-tom-de-voz`** | [SKILL.md](seu-tom-de-voz/SKILL.md) | Faz o Claude escrever, revisar e avaliar textos com o tom de voz de quem lidera (coordenadores, gerentes, diretores, heads e CEOs), para que soem como a própria pessoa no trabalho e não como texto genérico de IA. Use SEMPRE que o pedido envolver um texto em primeira pessoa que sairá em nome de alguém em cargo de liderança no mundo corporativo (e-mail para a diretoria, cliente ou parceiro, status de projeto, feedback ou comunicado para o time, mensagem no Teams ou Slack, relatório, apresentação, post de LinkedIn, artigo, newsletter, bio, roteiro de vídeo, palestra, legenda de Instagram, carta ao conselho), quando a pessoa disser "escreve no meu tom", "deixa com a minha cara", "isso parece IA", "revisa meu texto", "melhora esse rascunho", "o que acha desse e-mail", ou pedir para calibrar, montar ou atualizar o perfil de voz. Use também quando alguém escrever em nome de um líder (assistente, marketing, comunicação), mesmo que ninguém mencione voz ou tom. |
 | **`prompt-master`** | [SKILL.md](prompt-master/SKILL.md) | Geração e refatoração de prompts otimizados para ferramentas de IA sob solicitação explícita do usuário. |
 
@@ -155,8 +156,9 @@
 | :--- | :--- | :--- |
 | **`matplotlib`** | [SKILL.md](matplotlib/SKILL.md) | Low-level plotting library for full customization. Use when you need fine-grained control over every plot element, creating novel plot types, or integrating with specific scientific workflows. Export to PNG/PDF/SVG for publication. For quick statistical plots use seaborn; for interactive plots use plotly; for publication-ready multi-panel figures with journal styling, use scientific-visualization. |
 | **`geopandas`** | [SKILL.md](geopandas/SKILL.md) | Guidance and local audit tools for Python workflows that directly use GeoPandas GeoSeries, GeoDataFrame, spatial operations, or vector-data I/O. |
-| **`advogado-especialista`** | [SKILL.md](advogado-especialista/SKILL.md) | 'Advogado especialista em todas as areas do Direito brasileiro: familia, criminal, trabalhista, tributario, consumidor, imobiliario, empresarial, civil e constitucional.' |
+| **`advogado-especialista`** | [SKILL.md](advogado-especialista/SKILL.md) | Advogado especialista em todas as áreas do Direito brasileiro: família, criminal, trabalhista, tributário, consumidor, imobiliário, empresarial, civil e constitucional. |
 | **`unlimited-svg`** | [SKILL.md](unlimited-svg/SKILL.md) | Vetorização local de imagens raster (logos, gráficos, diagramas, desenhos técnicos e fotos) para SVG editável usando o modelo aberto Unlimited-SVG do Baidu (licença MIT), com suporte a Mac Apple Silicon (MLX 8-bit) e Windows/Linux (NVIDIA). |
+| **`transcricao-audio-whisperx`** | [SKILL.md](transcricao-audio-whisperx/SKILL.md) | Transcrição local gratuita de áudios longos em português com timestamps exatos palavra a palavra e separação de falantes (diarização) usando WhisperX (`large-v3`) e pyannote, com checkpoints automáticos e script de renomeação de falantes. |
 
 ---
 

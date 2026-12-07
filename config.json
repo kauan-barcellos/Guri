@@ -1,20 +1,20 @@
 {
   "plugins": {
     "chemistry": {
+      "enabled": false,
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/chemistry",
         "marketplace": "antigravity-plugins-official",
         "version": "1.0.3"
-      },
-      "enabled": false
+      }
     },
     "genomics": {
+      "enabled": false,
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/genomics",
         "marketplace": "antigravity-plugins-official",
         "version": "1.0.2"
-      },
-      "enabled": false
+      }
     },
     "google-antigravity-sdk": {
       "enabled": true
@@ -23,28 +23,28 @@
       "enabled": true
     },
     "science-overview": {
+      "enabled": false,
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/science-overview",
         "marketplace": "antigravity-plugins-official",
         "version": "1.0.0"
-      },
-      "enabled": false
+      }
     },
     "scientific-literature": {
+      "enabled": false,
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/scientific-literature",
         "marketplace": "antigravity-plugins-official",
         "version": "1.1.0"
-      },
-      "enabled": false
+      }
     },
     "structural-biology": {
+      "enabled": false,
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/structural-biology",
         "marketplace": "antigravity-plugins-official",
         "version": "1.0.3"
-      },
-      "enabled": false
+      }
     },
     "swarm": {
       "enabled": true
@@ -53,6 +53,7 @@
   "userSettings": {
     "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
     "browserJsExecutionPolicy": "BROWSER_JS_EXECUTION_POLICY_DISABLED",
+    "cliRemoteControlHostname": "si001342-orbital-zone",
     "globalPermissionGrants": {
       "allow": [
         "execute_url(localhost)",
