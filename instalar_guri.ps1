@@ -1,4 +1,4 @@
-﻿# =====================================================================
+# =====================================================================
 # GURI - Script de Instalacao Universal para Novas Maquinas
 # Execucao Direta (Web):
 #   irm https://raw.githubusercontent.com/kauan-barcellos/Guri/main/instalar_guri.ps1 | iex
@@ -389,3 +389,10 @@ Write-Host "  guri -c <id>          -> Reconecta a sessao anterior" -ForegroundC
 Write-Host "  guri-salvar           -> Envia alteracoes e aprendizados para o GitHub" -ForegroundColor Cyan
 Write-Host "  opt --path <pasta>    -> Comprime tokens via AST Repo-Map" -ForegroundColor Cyan
 Write-Host "-------------------------------------------------------`n" -ForegroundColor Cyan
+
+# --- Integracao automatica da Stack TUI/CLI e Git Hooks (Guri) ---
+$tuiInstaller = Join-Path $HOME ".gemini\config\skills\guri-core\terminal\instalar_stack_tui.ps1"
+if (Test-Path $tuiInstaller) {
+    & $tuiInstaller
+}
+git -C (Join-Path $HOME ".gemini\config") config core.hooksPath skills/guri-core/hooks 2>$null
