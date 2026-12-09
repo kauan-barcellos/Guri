@@ -19,7 +19,9 @@ Ao ser chamado, imprime o banner em arte ASCII estilizado em azul/ciano e verde,
 
 ## 🚀 2. Stack de Terminal Moderna (`terminal/`)
 O módulo `terminal/guri_terminal.ps1` (carregado automaticamente pelo `$PROFILE` do PowerShell) integra:
-* **Starship** (`terminal/starship.toml` com paleta ciano/verde do Guri), **Zoxide** (`z` / `zi`), **Atuin** (`Ctrl+R`), **fzf** + **fd** + **bat** (`ff` com preview colorido e `ver`), **eza** (`ll`, `la`, `lt`), **Terminal-Icons**, **Glow** (`ler`), **Yazi** (`y` mudando o diretório ao sair), **Lazygit** (`lg`) e **GitHub CLI** (`gh`).
+* **Starship** (`terminal/starship.toml` com paleta ciano/verde do Guri, desativado automaticamente em `TERM=dumb`), **Zoxide** (`z` / `zi`), **Atuin** (`Ctrl+R`), **fzf** + **fd** + **bat** (`ff` com preview colorido e `ver`), **eza** (`ll`, `la`, `lt`), **Terminal-Icons**, **Glow** (`ler`), **Gum** (prompts e cards no shell), **Yazi** (`y` mudando o diretório ao sair), **Lazygit** (`lg`) e **GitHub CLI** (`gh`).
+* **TUIs e Visual Python:** `rich`, `textual`, `plotext` e `textual-plotext`.
+* **Atalhos do Guri:** `guri-horas` (`--list`, `--tui`, `--weekly`, `--report`) para o gestor de horas e OSIs.
 * **Fonte:** `CaskaydiaCove Nerd Font` configurada no Windows Terminal.
 * **Delta** configurado globalmente no Git (`core.pager = delta`, lado a lado com numeração de linhas).
 

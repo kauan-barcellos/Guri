@@ -5,8 +5,8 @@
 
 $guriTerminalDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-# 1. Starship (Prompt moderno com tema Guri)
-if (Get-Command starship -ErrorAction SilentlyContinue) {
+# 1. Starship (Prompt moderno com tema Guri, ignorado em terminais dumb/headless)
+if ((Get-Command starship -ErrorAction SilentlyContinue) -and ($env:TERM -ne "dumb")) {
     $env:STARSHIP_CONFIG = Join-Path $guriTerminalDir "starship.toml"
     Invoke-Expression (& starship init powershell)
 }
@@ -16,8 +16,8 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
 }
 
-# 3. Atuin (Historico SQLite turbinado no Ctrl+R)
-if (Get-Command atuin -ErrorAction SilentlyContinue) {
+# 3. Atuin (Historico SQLite turbinado no Ctrl+R, apenas em terminal interativo com PSReadLine)
+if ((Get-Command atuin -ErrorAction SilentlyContinue) -and ($env:TERM -ne "dumb") -and (Get-Module PSReadLine)) {
     try {
         Invoke-Expression (& { (atuin init powershell | Out-String) })
     } catch {}
@@ -77,4 +77,10 @@ if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorA
             fd --type f --strip-cwd-prefix --hidden --follow --exclude .git | fzf
         }
     }
+}
+
+# 8. Atalhos das ferramentas do Guri
+function guri-horas {
+    $script = Join-Path $HOME ".gemini\config\skills\osis-timesheet-manager\scripts\osis_tracker.py"
+    python $script @args
 }

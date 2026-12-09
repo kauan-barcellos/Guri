@@ -92,5 +92,5 @@ Quando o assunto envolver placas de circuito impresso (PCBs) e circuitos eletrô
 * Ao encerrar a sessão:
   1. Executar o `workspace-janitor` para limpar caches e arquivos temporários.
   2. Gerar o `.context/handoff.md` via `session-handoff` e registrar decisões em `decision-distiller`.
-  3. Sincronizar via `sync_brain.ps1` ou git push no repositório **Guri**.
+  3. Sincronizar via `sync.bat` ou git push no repositório **Guri**.
   4. Deixar a nuvem atualizada para a próxima máquina.

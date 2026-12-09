@@ -15,6 +15,7 @@ Estas regras são injetadas automaticamente em todas as sessões do Guri. Elas c
   - Sem clichês vazios ("game-changer", "divisor de águas", "robusto", "alavancar", "potencializar", "sinergia", "vale ressaltar", "jornada").
   - Sem cauda de gerúndio (", garantindo eficiência", ", reforçando o compromisso") e sem moral da história no encerramento.
   - Disciplina factual estrita: nunca invente dados, caminhos ou medições.
+* **Layout Visual no Terminal (Obrigatório em Toda Resposta):** Manter sempre as respostas estruturadas, limpas e organizadas, independente do assunto (cards em bloco, barras de progresso Unicode `████░░`, hierarquia clara e resumos enxutos). Evitar interfaces gráficas web sem necessidade explícita; usar `rich` / `gum` em scripts CLI e `textual` + `plotext` para ferramentas TUI dedicadas.
 
 ---
 
@@ -49,7 +50,7 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
 * **Google Docs (`tools/gdocs.py`):** Cliente CLI oficial em `$HOME\.gemini\config\tools\gdocs.py` para leitura e edição de documentos no Google Docs/Drive.
 * **FreeCAD CLI/RPC (`tools/guri_cad.py`):** Orquestrador de modelagem 3D passo a passo via RPC (porta 9875) com fallback headless via `FreeCADCmd.exe`.
 * **Roteador de Skills Externas (`tools/skill_router.py`):** Busca SQLite FTS5 por área/função no acervo `~/.agents/skills_vault` sem saturar o contexto inicial.
-* **Stack CLI Moderna (Padrão do Terminal):** Preferir sempre `rg` (ripgrep) no lugar de `Select-String`/`grep`, `fd` no lugar de buscas recursivas lentas, `bat` (`ver`) para visualização formatada, `eza` (`ll`/`la`/`lt`) e `Terminal-Icons` para listagem visual, `glow` (`ler`) para Markdown, `delta` no `git diff`, `lazygit` (`lg`), `gh` (GitHub CLI), `zoxide` (`z`), `fzf` (`ff`), `yazi` (`y`), `starship` (tema em `skills/guri-core/terminal/starship.toml`) e `atuin` (histórico SQLite).
+* **Stack CLI Moderna (Padrão do Terminal):** Preferir sempre `rg` (ripgrep) no lugar de `Select-String`/`grep`, `fd` no lugar de buscas recursivas lentas, `bat` (`ver`) para visualização formatada, `eza` (`ll`/`la`/`lt`) e `Terminal-Icons` para listagem visual, `glow` (`ler`) para Markdown, `gum` para prompts/cards no shell, `rich`/`textual`/`plotext` para scripts e TUIs em Python, `delta` no `git diff`, `lazygit` (`lg`), `gh` (GitHub CLI), `zoxide` (`z`), `fzf` (`ff`), `yazi` (`y`), `starship` (tema em `skills/guri-core/terminal/starship.toml`) e `atuin` (histórico SQLite).
 
 ---
 
