@@ -78,16 +78,3 @@ if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorA
         }
     }
 }
-
-function guri-mascote {
-    param(
-        [ValidateSet("janela", "painel")]
-        [string]$Modo = "janela",
-        [ValidateSet("boina", "capacete", "fone", "festa", "capelo", "coroa", "gorro", "chef", "nenhuma")]
-        [string]$Roupa = "boina"
-    )
-    $script = "$HOME\.gemini\config\skills\guri-core\mascote\abrir_mascote.ps1"
-    if (Test-Path $script) {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Modo $Modo -Roupa $Roupa
-    }
-}

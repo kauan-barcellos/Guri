@@ -8,7 +8,16 @@ import urllib.parse
 import http.cookiejar
 from datetime import datetime, date, timedelta
 
-# Cores ANSI para saida limpa no terminal
+try:
+    from rich.console import Console
+    from rich.panel import Panel
+    from rich.table import Table
+    from rich import box
+    HAS_RICH = True
+except ImportError:
+    HAS_RICH = False
+
+# Cores ANSI para fallback sem Rich
 CYAN = "\033[96m"
 GREEN = "\033[92m"
 YELLOW = "\033[93m"
@@ -194,7 +203,192 @@ class OsisClient:
         except Exception as e:
             return False, f"Falha ao reportar: {e}"
 
+def _progress_bar(spent: float, designated: float, width: int = 10) -> str:
+    if designated <= 0:
+        return "[" + "░" * width + "]"
+    ratio = min(1.0, max(0.0, spent / designated))
+    filled = int(round(ratio * width))
+    return "[" + "█" * filled + "░" * (width - filled) + "]"
+
+
+def display_activities_rich(console, activities):
+    table = Table(
+        title="OSIs e Atividades Abertas",
+        box=box.ROUNDED,
+        header_style="bold cyan",
+        show_lines=True,
+        expand=True,
+    )
+    table.add_column("ID", style="bold yellow", no_wrap=True, width=7)
+    table.add_column("Atividade e Descrição", ratio=3)
+    table.add_column("Progresso", no_wrap=True, width=22)
+    table.add_column("Saldo", justify="right", no_wrap=True, width=14)
+
+    for act in activities:
+        osi_clean = act["osi_title"].split(" - ")[0] if " - " in act["osi_title"] else act["osi_title"]
+        desc = (act["description"] or "").strip()
+        info_lines = f"[bold white]{act['name']}[/bold white] [cyan]({osi_clean})[/cyan]"
+        if desc and desc.lower() != act["name"].lower():
+            info_lines += f"\n[dim]{desc}[/dim]"
+
+        bar = _progress_bar(act["spent"], act["designated"], width=8)
+        if act["spent"] > act["designated"] and act["designated"] > 0:
+            uso = f"[red]{bar}[/red] {act['spent']:.1f}/{act['designated']:.1f}h"
+            saldo_txt = f"[bold red]+{act['spent'] - act['designated']:.1f}h estouro[/bold red]"
+        elif act["balance"] > 0:
+            uso = f"[green]{bar}[/green] {act['spent']:.1f}/{act['designated']:.1f}h"
+            saldo_txt = f"[bold green]{act['balance']:.1f}h[/bold green]"
+        else:
+            uso = f"[yellow]{bar}[/yellow] {act['spent']:.1f}/{act['designated']:.1f}h"
+            saldo_txt = "[dim]0.0h[/dim]"
+        table.add_row(str(act["id"]), info_lines, uso, saldo_txt)
+
+    console.print(table)
+
+
+def display_weekly_rich(console, w_list):
+    table = Table(
+        title="Histórico Semanal (Dashboard)",
+        box=box.ROUNDED,
+        header_style="bold cyan",
+    )
+    table.add_column("Semana", style="bold white")
+    table.add_column("Início", style="dim")
+    table.add_column("Horas", justify="right")
+    table.add_column("Meta 42.5h", no_wrap=True)
+
+    for w in w_list[:8]:
+        h = float(w.get("totalHours", 0) or 0)
+        bar = _progress_bar(h, 42.5, width=12)
+        color = "green" if h >= 42.5 else ("yellow" if h > 0 else "red")
+        table.add_row(
+            str(w.get("startDate", "Semana")),
+            str(w.get("start", "")),
+            f"[{color}]{h:4.1f}h[/{color}]",
+            f"[{color}]{bar}[/{color}]",
+        )
+    console.print(table)
+
+
+def display_status_rich(client):
+    console = Console()
+    today = date.today()
+
+    console.print(
+        Panel.fit(
+            f"[bold cyan]GURI // PAINEL DE HORAS E OSIs[/bold cyan]\n"
+            f"[bold]Data:[/bold] {today.strftime('%d/%m/%Y (%A)')}   |   [bold]Usuário:[/bold] {client.user}",
+            border_style="cyan",
+            box=box.ROUNDED,
+        )
+    )
+
+    with console.status("[yellow]Sincronizando dados com o servidor OSIS...[/yellow]"):
+        activities = client.get_all_user_activities()
+        weekly = client.get_weekly_summary()
+
+    current_month_prefix = today.strftime("%Y-%m")
+    all_month_logs = []
+    for act in activities:
+        for log in act["daily_logs"]:
+            if log["data"].startswith(current_month_prefix):
+                all_month_logs.append({
+                    "data": log["data"],
+                    "horas": log["horas"],
+                    "act_id": act["id"],
+                    "act_name": act["name"],
+                    "osi_title": act["osi_title"],
+                    "osi_id": act["osi_id"],
+                })
+
+    daily_totals_month = {}
+    for l in all_month_logs:
+        daily_totals_month[l["data"]] = daily_totals_month.get(l["data"], 0.0) + l["horas"]
+
+    # 1. Semana vigente
+    start_of_week = today - timedelta(days=today.weekday())
+    t_week = Table(
+        title=f"Semana Vigente ({start_of_week.strftime('%d/%m')} a {(start_of_week + timedelta(days=4)).strftime('%d/%m')})",
+        box=box.ROUNDED,
+        header_style="bold green",
+    )
+    t_week.add_column("Dia", style="bold", no_wrap=True)
+    t_week.add_column("Horas", justify="right", no_wrap=True)
+    t_week.add_column("Atividade / OSI")
+
+    week_total = 0.0
+    for offset in range(5):
+        cur_day = start_of_week + timedelta(days=offset)
+        cur_day_str = cur_day.strftime("%Y-%m-%d")
+        day_label = cur_day.strftime("%d/%m (%a)")
+        day_items = [l for l in all_month_logs if l["data"] == cur_day_str]
+        day_total = sum(item["horas"] for item in day_items)
+        week_total += day_total
+
+        if not day_items:
+            if cur_day == today:
+                t_week.add_row(day_label, "[yellow]0.0h[/yellow]", "[yellow]Pendente para o fim do dia[/yellow]")
+            elif cur_day > today:
+                t_week.add_row(day_label, "[dim]0.0h[/dim]", "[dim]Dia futuro[/dim]")
+            else:
+                t_week.add_row(day_label, "[bold red]0.0h[/bold red]", "[bold red]SEM REGISTRO[/bold red]")
+        else:
+            for idx, item in enumerate(day_items):
+                osi_clean = item["osi_title"].split(" - ")[0] if " - " in item["osi_title"] else item["osi_title"]
+                t_week.add_row(
+                    day_label if idx == 0 else "",
+                    f"[green]{item['horas']:4.1f}h[/green]",
+                    f"{item['act_name']} [dim]({osi_clean})[/dim]",
+                )
+    console.print(t_week)
+    console.print(f"[bold]Total da semana:[/bold] [green]{week_total:.1f}h[/green] / 42.5h  {_progress_bar(week_total, 42.5, 14)}\n")
+
+    # 2. Pendencias do mes
+    t_pend = Table(
+        title=f"Pendências no Mês ({today.strftime('%m/%Y')})",
+        box=box.ROUNDED,
+        header_style="bold yellow",
+    )
+    t_pend.add_column("Data", no_wrap=True)
+    t_pend.add_column("Apontado", justify="right")
+    t_pend.add_column("Faltam", justify="right")
+    t_pend.add_column("Situação")
+
+    day_cursor = date(today.year, today.month, 1)
+    missing_days_count = 0
+    total_missing_hours = 0.0
+    while day_cursor <= today:
+        if day_cursor.weekday() < 5:
+            d_str = day_cursor.strftime("%Y-%m-%d")
+            h_logged = daily_totals_month.get(d_str, 0.0)
+            if h_logged < STANDARD_DAILY_HOURS:
+                diff = STANDARD_DAILY_HOURS - h_logged
+                total_missing_hours += diff
+                missing_days_count += 1
+                if day_cursor == today:
+                    sit = "[yellow]Hoje (reportar ao fim do dia)[/yellow]"
+                elif h_logged == 0.0:
+                    sit = "[bold red]Dia útil zerado[/bold red]"
+                else:
+                    sit = "[yellow]Lançamento parcial[/yellow]"
+                t_pend.add_row(day_cursor.strftime("%d/%m (%a)"), f"{h_logged:.1f}h", f"[red]-{diff:.1f}h[/red]", sit)
+        day_cursor += timedelta(days=1)
+
+    if missing_days_count == 0:
+        console.print("[bold green]Todos os dias úteis do mês até agora estão com 8.5h completas.[/bold green]\n")
+    else:
+        console.print(t_pend)
+        console.print(f"[bold]Pendências:[/bold] {missing_days_count} dia(s)  |  [bold]Déficit:[/bold] [red]-{total_missing_hours:.1f}h[/red]\n")
+
+    # 3. Atividades e saldos
+    display_activities_rich(console, activities)
+    console.print("\n[dim]Dica: use [cyan]--tui[/cyan] para abrir o painel interativo ou [cyan]--report --act <ID> --hours <H>[/cyan] para lançar direto.[/dim]")
+
+
 def display_status(client):
+    if HAS_RICH:
+        display_status_rich(client)
+        return
     today = date.today()
     print(f"\n{BOLD}{CYAN}========================================================================={RESET}")
     print(f"{BOLD}{CYAN}          GURI - PAINEL DE GESTAO DE HORAS E APONTAMENTOS (OSIs)         {RESET}")
@@ -324,6 +518,8 @@ def display_status(client):
 def main():
     parser = argparse.ArgumentParser(description="Guri - Gestao e Acompanhamento de Horas (OSIs)")
     parser.add_argument("--status", action="store_true", help="Exibe o painel de status completo")
+    parser.add_argument("--list", action="store_true", help="Lista todas as OSIs, atividades e descrições")
+    parser.add_argument("--tui", action="store_true", help="Abre a interface interativa TUI (Textual)")
     parser.add_argument("--weekly", action="store_true", help="Exibe o historico semanal do dashboard")
     parser.add_argument("--report", action="store_true", help="Reporta horas em uma atividade")
     parser.add_argument("--act", help="ID da atividade (ex: 93310)")
@@ -342,7 +538,20 @@ def main():
 
     client = OsisClient(base_url, user, pwd)
 
-    if args.report:
+    if args.tui:
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        if script_dir not in sys.path:
+            sys.path.insert(0, script_dir)
+        from osis_tui import run_tui
+        run_tui(client)
+    elif args.list:
+        activities = client.get_all_user_activities()
+        if HAS_RICH:
+            display_activities_rich(Console(), activities)
+        else:
+            for act in activities:
+                print(f"[{act['id']}] {act['osi_title']} | {act['name']} | Saldo: {act['balance']:.1f}h")
+    elif args.report:
         if not args.act or not args.hours:
             print(f"{RED}Erro: Para reportar e necessario informar --act <ID> e --hours <NUMERO>{RESET}")
             sys.exit(1)
@@ -353,9 +562,12 @@ def main():
             print(f"{RED}{BOLD}{msg}{RESET}")
     elif args.weekly:
         w_list = client.get_weekly_summary()
-        print(f"\n{BOLD}=== HISTORICO SEMANAL DE HORAS (DASHBOARD) ==={RESET}")
-        for w in w_list[:8]:
-            print(f"  {w.get('startDate', 'Semana')}: {w.get('totalHours', 0):4.1f}h (Inicio: {w.get('start')})")
+        if HAS_RICH:
+            display_weekly_rich(Console(), w_list)
+        else:
+            print(f"\n{BOLD}=== HISTORICO SEMANAL DE HORAS (DASHBOARD) ==={RESET}")
+            for w in w_list[:8]:
+                print(f"  {w.get('startDate', 'Semana')}: {w.get('totalHours', 0):4.1f}h (Inicio: {w.get('start')})")
     else:
         display_status(client)
 

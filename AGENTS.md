@@ -38,7 +38,7 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
    * **Ensaios e DAQ:** `labjack-lua`, `leitor-catman`, `data-quicklook` (gráficos 300 DPI), `electrical-panel-analyzer`.
    * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.
    * **Documentação, Áudio, Gestão e OSIs:** `executive-summary` (relatórios de 1 página), `tech-doc-writer`, `transcricao-audio-whisperx` (WhisperX + pyannote), `osis-timesheet-manager`, `seu-tom-de-voz`.
-   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner + mascote SVG via `hooks.json`), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
+   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
    * **Conformidade e Direito:** `lgpd-*` (19 skills de adequação LGPD) e `advogado-especialista`.
 3. **Nível 3 (Subagente JIT):** Tarefas complexas (auditorias extensas, leitura de múltiplos arquivos, falhas de build) ativam temporariamente especialistas de `$HOME\.gemini\config\agents\INDEX.md` (85 perfis) em contexto isolado.
 

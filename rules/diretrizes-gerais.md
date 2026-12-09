@@ -51,7 +51,10 @@ Quando o assunto envolver placas de circuito impresso (PCBs) e circuitos eletrô
 
 ---
 
-## 6. Padrão de Apresentação e Qualidade
+## 6. Padrão de Apresentação, Visual no Terminal e TUIs
+* **Layout no Chat do Terminal (Obrigatório em Toda Resposta):** Manter sempre as respostas estruturadas, limpas e visualmente organizadas, independente do assunto (cards em bloco, barras de progresso Unicode `████░░`, hierarquia clara e resumos enxutos antes de detalhes). Evitar criar interfaces gráficas web reais quando não houver necessidade explícita.
+* **Saída Rica em Scripts CLI:** Usar `rich` (tabelas com bordas arredondadas, painéis e barras de progresso) em scripts Python e `gum` (`charmbracelet/gum`) para prompts interativos no shell, evitando `print()` cru com separadores ASCII.
+* **TUIs para Ferramentas Dedicadas:** Em ferramentas recorrentes de bancada e gestão (ex: painel de OSIs, quicklook de ensaios, inspeção de dados), oferecer modo TUI interativo com `textual` e gráficos no terminal com `plotext` / `textual-plotext`.
 * **Gráficos e Sinais:** Sempre em alta resolução (**DPI 300**), gerados via `data-quicklook` ou matplotlib limpo com unidades físicas claras.
 * **Relatórios de Ensaio:** Estruturados em exatamente 1 página via `executive-summary`, com cabeçalho, tabela de métricas e parecer binário.
 * **Documentação Técnica:** Direta ao ponto, via `tech-doc-writer`, contendo pinagem, passos executáveis e diagnóstico de falhas.

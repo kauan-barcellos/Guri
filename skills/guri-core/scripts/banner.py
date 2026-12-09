@@ -1,13 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Banner de Inicialização do Guri + Abertura automática da janelinha do Mascote SVG
+Banner de Inicialização do Guri
 """
-import os
-import sys
 import random
 import datetime
-import subprocess
-from pathlib import Path
 
 # Cores ANSI
 CYAN = "\033[96m"
@@ -28,51 +24,9 @@ FRASES = [
 ]
 
 
-def abrir_mascote_em_segundo_plano():
-    """Abre a janelinha compacta do Mascote SVG sem atrasar a inicialização do agy."""
-    if os.environ.get("GURI_SEM_MASCOTE") == "1" or "--sem-mascote" in sys.argv:
-        return False
-
-    script_ps1 = Path(__file__).resolve().parent.parent / "mascote" / "abrir_mascote.ps1"
-    if not script_ps1.exists():
-        return False
-
-    roupa = os.environ.get("GURI_ROUPA", "boina")
-    cmd = [
-        "powershell",
-        "-NoProfile",
-        "-WindowStyle",
-        "Hidden",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(script_ps1),
-        "-Modo",
-        "janela",
-        "-Roupa",
-        roupa,
-    ]
-    try:
-        flags = 0
-        if os.name == "nt":
-            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        subprocess.Popen(
-            cmd,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            stdin=subprocess.DEVNULL,
-            creationflags=flags,
-            close_fds=True,
-        )
-        return True
-    except Exception:
-        return False
-
-
-def gerar_banner(mascote_ativo=False):
+def gerar_banner():
     data_hoje = datetime.datetime.now().strftime("%d/%m/%Y %H:%M")
     frase_sorteada = random.choice(FRASES)
-    status_mascote = "Janelinha SVG ativa (127.0.0.1:4173)" if mascote_ativo else "Desativado nesta sessao"
 
     art = f"""
 {CYAN}{BOLD}   ______  __  ______  ____
@@ -80,7 +34,6 @@ def gerar_banner(mascote_ativo=False):
 {CYAN}{BOLD} / / __  / / / / /_/ // /     {WHITE}{BOLD}>> "{frase_sorteada}"{RESET}
 {CYAN}{BOLD}/ /_/ / / /_/ / _, _// /      {DIM}-------------------------------------------------{RESET}
 {CYAN}{BOLD}\\____/  \\____/_/ |_/___/      {GREEN}[+] Cérebro: {BOLD}Sincronizado via GitHub (Guri){RESET}
-                              {GREEN}[+] Mascote: {BOLD}{status_mascote}{RESET}
                               {GREEN}[+] Status:  {BOLD}É só querer!{RESET}
                               {DIM}[+] Data:    {data_hoje}{RESET}
 {DIM}════════════════════════════════════════════════════════════════════════════════════{RESET}
@@ -89,8 +42,7 @@ def gerar_banner(mascote_ativo=False):
 
 
 def print_banner():
-    ativo = abrir_mascote_em_segundo_plano()
-    print(gerar_banner(mascote_ativo=ativo))
+    print(gerar_banner())
 
 
 if __name__ == "__main__":

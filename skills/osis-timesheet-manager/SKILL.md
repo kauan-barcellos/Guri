@@ -62,8 +62,14 @@ Ao ser acionado pelo usuario, o assistente deve:
 O script `scripts/osis_tracker.py` encapsula toda a comunicacao sem depender de bibliotecas externas (usando apenas a biblioteca padrao do Python):
 
 ```bash
-# Consultar status geral, dias com horas faltantes e semana vigente:
+# Consultar status geral com layout Rich (semana vigente, pendencias e saldos):
 python scripts/osis_tracker.py
+
+# Listar todas as OSIs, atividades, descricoes e barras de saldo:
+python scripts/osis_tracker.py --list
+
+# Abrir o painel interativo TUI (Textual + Plotext) com clique para lancar horas:
+python scripts/osis_tracker.py --tui
 
 # Consultar o historico das semanas fechadas no dashboard:
 python scripts/osis_tracker.py --weekly
