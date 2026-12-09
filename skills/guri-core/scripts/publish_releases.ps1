@@ -2,11 +2,17 @@
 # GURI — Publicacao das Releases historicas (v1.0.0 a v2.0.0) no GitHub
 # Requer GitHub CLI autenticado: gh auth login
 # =====================================================================
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $repo = "kauan-barcellos/Guri"
 
 # Verificar autenticacao do gh
 gh auth status | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[Erro] Faca login primeiro com: gh auth login" -ForegroundColor Red
+    exit 1
+}
+
+$existingTags = @(gh release list --repo $repo --limit 50 --json tagName --jq ".[].tagName" 2>$null)
 
 $releases = @(
     @{
@@ -87,13 +93,15 @@ foreach ($r in $releases) {
     $tmpNotes = [System.IO.Path]::GetTempFileName()
     [System.IO.File]::WriteAllText($tmpNotes, $r.Notes, (New-Object System.Text.UTF8Encoding $false))
     try {
-        $exists = gh release view $r.Tag --repo $repo 2>$null
-        if ($LASTEXITCODE -eq 0) {
+        if ($existingTags -contains $r.Tag) {
             Write-Host "  -> $($r.Tag) ja existe, atualizando notas..." -ForegroundColor Yellow
             gh release edit $r.Tag --repo $repo --title $r.Title --notes-file $tmpNotes | Out-Null
         } else {
             $latestFlag = if ($r.Latest) { "--latest" } else { "--latest=false" }
             gh release create $r.Tag --repo $repo --title $r.Title --notes-file $tmpNotes $latestFlag | Out-Null
+        }
+        if ($LASTEXITCODE -ne 0) {
+            throw "Falha ao publicar release $($r.Tag)"
         }
         Write-Host "  -> OK: $($r.Tag)" -ForegroundColor Green
     } finally {
