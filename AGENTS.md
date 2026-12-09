@@ -34,7 +34,7 @@ Antes de agir ou chamar ferramentas em tarefas técnicas:
 O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
 1. **Nível 1 (Direto):** Tarefas simples resolvidas no turno principal sem subagentes.
 2. **Nível 2 (Skills Locais em `$HOME\.gemini\config\skills\`):** Consultar o `SKILL.md` correspondente sempre que o domínio aparecer no contexto:
-   * **Hardware e PCB:** `kicad10-pcb-designer`, `kicad10-hardware-design`, `kicad-regime-classifier`, `bom-lifecycle-auditor`, `embedded-pinout-planner`, `hardware-adr`.
+   * **Hardware, PCB e Elétrica:** `kicad10-pcb-designer`, `kicad10-hardware-design`, `kicad-regime-classifier`, `bom-lifecycle-auditor`, `embedded-pinout-planner`, `hardware-adr`, `qelectrotech`.
    * **Firmware Embarcado:** `embedded-c-cpp-patterns`, `platformio-workflow`.
    * **Ensaios e DAQ:** `labjack-lua`, `leitor-catman`, `data-quicklook` (gráficos 300 DPI), `electrical-panel-analyzer`.
    * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.

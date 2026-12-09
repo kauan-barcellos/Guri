@@ -89,3 +89,8 @@ function guri-validar {
     $script = Join-Path $HOME ".gemini\config\skills\guri-core\scripts\validate_repo.py"
     python $script @args
 }
+
+function guri-qet {
+    $script = Join-Path $HOME ".gemini\config\skills\qelectrotech\scripts\qet_tool.py"
+    python $script @args
+}
