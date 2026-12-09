@@ -1,11 +1,10 @@
 ---
 name: skill-vault-router
 description: >-
-  Roteador sob demanda para o acervo externo de 1.700+ skills (~/.agents/skills_vault)
-  indexado por area em SQLite FTS5. Use sempre que uma tarefa exigir tecnologia,
-  framework ou dominio especifico fora das 88 skills core do Guri (ex: Kubernetes,
-  Terraform, Rust, SwiftUI, Shopify, n8n, SEO, cloud), filtrando por area e termo
-  antes de ler apenas o SKILL.md escolhido.
+  Roteador sob demanda para módulos internos especializados (skills/skill-vault-router/modules/)
+  e para o acervo externo de 1.700+ skills (~/.agents/skills_vault) indexado em SQLite FTS5.
+  Use sempre que uma tarefa exigir tecnologia, framework ou dominio fora das 44 skills core do Guri
+  (ex: React, Docker, Kubernetes, Terraform, Rust, GeoPandas, MLE, segurança avançada).
 ---
 
 # Skill Vault Router (Progressive Disclosure Off-Context)
@@ -13,6 +12,13 @@ description: >-
 O acervo externo de 1.700+ skills fica fora do autoload em `%USERPROFILE%\.agents\skills_vault`
 para proteger o orcamento de contexto do Guri. Use `tools/skill_router.py` para descobrir
 apenas os 1 a 3 candidatos relevantes antes de ler qualquer `SKILL.md`.
+
+## Módulos Internos Versionados (`skills/skill-vault-router/modules/`)
+Para manter o boot enxuto (44 skills core), 29 skills especializadas ficam versionadas neste repositório em `skills/skill-vault-router/modules/<nome>/SKILL.md` e são lidas sob demanda:
+* **Web/Frontend:** `frontend-expert`, `react-expert`, `javascript-pro`, `uiux-designer`
+* **Backend/Dados/Infra/Mídia:** `database-migrations`, `docker-patterns`, `hexagonal-architecture`, `mle-workflow`, `geopandas`, `unlimited-svg`
+* **Prompting/Orquestração:** `prompt-dspy`, `prompt-fabric`, `prompt-master`, `prompt-promptfoo`, `subagent-orchestrator-mapreduce`, `continuous-learning-v2`
+* **Qualidade/Segurança/Git:** `code-reviewer`, `test-master`, `architecture-designer`, `project-architect`, `task-decomposition-and-tracking`, `search-first`, `gateguard`, `agent-shield`, `secret-sanitizer-and-privacy`, `secure-code-guardian`, `shell-safety-and-guardrails`, `github-ops`, `git-worktree-helper`
 
 ## Fluxo Obrigatorio (3 passos)
 

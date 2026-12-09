@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# Hook pre-commit oficial do repositorio Guri
+# Valida sintaxe Python, frontmatter das skills, orcamento do AGENTS.md e higiene
+
+echo "[Guri pre-commit] Validando integridade do repositorio..."
+python skills/guri-core/scripts/validate_repo.py
+STATUS=$?
+
+if [ $STATUS -ne 0 ]; then
+    echo "[Guri pre-commit] Commit bloqueado. Corrija os erros acima antes de commitar."
+    exit $STATUS
+fi
+
+exit 0
