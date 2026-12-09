@@ -40,7 +40,7 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
    * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.
    * **Documentação, Áudio, Gestão e OSIs:** `executive-summary` (relatórios de 1 página), `tech-doc-writer`, `transcricao-audio-whisperx` (WhisperX + pyannote), `osis-timesheet-manager`, `seu-tom-de-voz`.
    * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
-   * **Conformidade e Direito:** `lgpd-*` (19 skills de adequação LGPD) e `advogado-especialista`.
+   * **Conformidade e Direito:** `lgpd-audit` (orquestrador com 18 módulos sob demanda em `skills/lgpd-audit/modules/`) e `advogado-especialista`.
 3. **Nível 3 (Subagente JIT):** Tarefas complexas (auditorias extensas, leitura de múltiplos arquivos, falhas de build) ativam temporariamente especialistas de `$HOME\.gemini\config\agents\INDEX.md` (85 perfis) em contexto isolado.
 
 ---
@@ -74,8 +74,13 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
 
 ---
 
-## 7. Rotina de Encerramento e Sincronização
-Quando o Kauan sinalizar encerramento ("vou encerrar", "vamos parar por hoje", "pode fechar", "até amanhã"):
-1. **Higiene:** `python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`
-2. **Passagem de Turno:** `python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate` (atualizar `.context/handoff.md` e registrar decisões via `decision-distiller`).
-3. **Sync do Cérebro:** Executar `$HOME\.gemini\config\sync.bat` (ou `git add -A`, `git commit`, `git push origin main` em `$HOME\.gemini\config`) e validar que `HEAD` bate com `origin/main`.
+## 7. Governança do Repositório e Rotina de Encerramento
+* **Padrão Permanente do Repo (`rules/governanca-repositorio.md`):**
+  - Manter `AGENTS.md` como Fonte Única de Verdade (<= 150 linhas), sem duplicar texto em `rules/`.
+  - Aplicar Progressive Disclosure em 3 camadas: sub-skills granulares vão em `skills/<hub>/modules/` ou `skills_vault` para manter o boot enxuto.
+  - Não versionar segredos (`.env`), caches ou binários pesados de projetos de exemplo no repo de configuração.
+  - Antes de qualquer push no repo do Guri, rodar `python "$HOME\.gemini\config\skills\guri-core\scripts\validate_repo.py"`.
+* **Ao Encerrar a Sessão** ("vou encerrar", "vamos parar por hoje", "pode fechar", "até amanhã"):
+  1. **Higiene:** `python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`
+  2. **Passagem de Turno:** `python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate` (atualizar `.context/handoff.md` e registrar decisões via `decision-distiller`).
+  3. **Validação e Sync:** rodar `validate_repo.py` e executar `$HOME\.gemini\config\sync.bat` (validando `HEAD == origin/main`).

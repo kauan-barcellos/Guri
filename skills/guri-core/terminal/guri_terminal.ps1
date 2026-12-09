@@ -84,3 +84,8 @@ function guri-horas {
     $script = Join-Path $HOME ".gemini\config\skills\osis-timesheet-manager\scripts\osis_tracker.py"
     python $script @args
 }
+
+function guri-validar {
+    $script = Join-Path $HOME ".gemini\config\skills\guri-core\scripts\validate_repo.py"
+    python $script @args
+}
