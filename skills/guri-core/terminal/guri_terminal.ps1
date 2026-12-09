@@ -94,3 +94,8 @@ function guri-qet {
     $script = Join-Path $HOME ".gemini\config\skills\qelectrotech\scripts\qet_tool.py"
     python $script @args
 }
+
+function guri-drawio {
+    $script = Join-Path $HOME ".gemini\config\skills\drawio\scripts\drawio_tool.py"
+    python $script @args
+}
