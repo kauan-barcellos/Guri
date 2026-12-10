@@ -235,7 +235,12 @@ def print_boot_card(
     """Imprime o card compacto de status da inicializacao."""
     badge_color, sync_msg, sync_notes = sync_result
 
-    print(f"{CYAN}{BOLD}┌─ ROTINA DE INICIALIZAÇÃO ({elapsed_ms} ms) ───────────────────────────────────{RESET}")
+    card_width = 84
+    header_prefix = f"┌─ ROTINA DE INICIALIZAÇÃO ({elapsed_ms} ms) "
+    top_fill = "─" * max(2, card_width - len(header_prefix))
+    bottom_bar = "└" + "─" * (card_width - 1)
+
+    print(f"{CYAN}{BOLD}{header_prefix}{top_fill}{RESET}")
 
     # 1. Cerebro
     print(f"{CYAN}│{RESET} {badge_color}[●]{RESET} {BOLD}Cérebro:{RESET}   {sync_msg}")
@@ -270,7 +275,7 @@ def print_boot_card(
     else:
         print(f"{CYAN}│{RESET} {DIM}[○]{RESET} {BOLD}Handoff:{RESET}   {DIM}nenhum .context/handoff.md neste workspace{RESET}")
 
-    print(f"{CYAN}{BOLD}└──────────────────────────────────────────────────────────────────────────{RESET}\n")
+    print(f"{CYAN}{BOLD}{bottom_bar}{RESET}\n")
 
 
 def main() -> int:
