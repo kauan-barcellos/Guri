@@ -1,3 +1,3 @@
-# Launcher do Guri
-python "$HOME\.gemini\config\skills\guri-core\scripts\banner.py"
+# Launcher oficial do Guri (rotina de inicializacao + Antigravity CLI)
+python "$HOME\.gemini\config\skills\guri-core\scripts\boot.py"
 agy $args

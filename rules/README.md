@@ -16,6 +16,8 @@
 | **Tom de Voz e Regras Anti-IA** | [seu-tom-de-voz.md](seu-tom-de-voz.md) | Elimina travessões, clichês de IA, oposições correlativas e aberturas robóticas. Linguagem natural e direta. |
 | **Análise Prévia de Prompts e Busca** | [analise-de-prompt-e-pesquisa.md](analise-de-prompt-e-pesquisa.md) | Protocolo de engenharia de prompt (DSPy, Fabric, Promptfoo) e seleção de busca externa (Tavily, Firecrawl, Brave). |
 | **Escrita MCP Google e Office** | [mcp-escrita-google-office.md](mcp-escrita-google-office.md) | Diretrizes para criação e edição segura de documentos, planilhas e apresentações via servidores MCP (Google Workspace e Excel). |
+| **Rotina de Inicialização** | [rotina-inicializacao.md](rotina-inicializacao.md) | Procedimento automático no comando `guri`: banner, sync do cérebro (`git pull --ff-only`), status do workspace e leitura de `.context/handoff.md`. |
+| **Auto-Checkpoint por Marcos** | [rotina-checkpoint-marcos.md](rotina-checkpoint-marcos.md) | Salvamento automático sem aprovação prévia ao concluir marcos (commit/push do cérebro e atualização de `.context/handoff.md`). |
 | **Rotina de Encerramento e Sync** | [rotina-sync-encerramento.md](rotina-sync-encerramento.md) | Procedimento de limpeza (`workspace-janitor`), passagem de turno (`session-handoff`) e sincronização remota. |
 
 ---

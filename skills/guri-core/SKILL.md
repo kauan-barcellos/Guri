@@ -27,11 +27,16 @@ O módulo `terminal/guri_terminal.ps1` (carregado automaticamente pelo `$PROFILE
 
 ---
 
-## ⚡ 3. Como Executar o Guri em Qualquer Máquina
+## ⚡ 3. Rotina de Inicialização (`scripts/boot.py`) e Execução
 
-Basta chamar o launcher:
-* No Windows PowerShell:
-  ```powershell
-  python "$HOME\.gemini\config\skills\guri-core\scripts\banner.py"; agy
-  ```
-* Ou usar o atalho `guri` após instalar com `.\instalar_guri.ps1`.
+Ao rodar o comando `guri` (`guri.bat` ou `guri.ps1`), o script `scripts/boot.py` executa automaticamente antes de abrir o `agy`:
+1. Exibe o banner (`banner.py`).
+2. Sincroniza `$HOME\.gemini\config` com `origin/main` via `git pull --ff-only` (timeout de 5s para não travar offline).
+3. Inspeciona o workspace atual (branch Git e arquivos pendentes).
+4. Lê `.context/handoff.md` (se existir) e exibe bloqueios e próximo passo imediato.
+
+Execução manual no Windows PowerShell:
+```powershell
+python "$HOME\.gemini\config\skills\guri-core\scripts\boot.py"; agy
+```
+Ou usar direto o atalho `guri` no terminal.
