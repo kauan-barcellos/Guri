@@ -80,10 +80,10 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
   - Aplicar Progressive Disclosure em 3 camadas: sub-skills granulares vão em `skills/<hub>/modules/` ou `skills_vault` para manter o boot enxuto.
   - Não versionar segredos (`.env`), caches ou binários pesados de projetos de exemplo no repo de configuração.
   - Antes de qualquer push no repo do Guri, rodar `python "$HOME\.gemini\config\skills\guri-core\scripts\validate_repo.py"`.
-* **Auto-Checkpoint por Marcos (`rules/rotina-checkpoint-marcos.md`, sem pedir aprovação):**
-  - Ao concluir alteração verificada no cérebro (`skills/`, `rules/`, `tools/`, `AGENTS.md`), rodar `python "$HOME\.gemini\config\skills\guri-core\scripts\checkpoint.py" --brain --msg "<resumo>"`.
-  - Ao concluir marco relevante em projeto ativo (feature testada, etapa de plano, bloco CAD/PCB), rodar `checkpoint.py --workspace --done "<item>" --next "<proximo>"` para atualizar `.context/handoff.md` (sem `git push` automático em repos de projeto).
-  - Reportar o checkpoint em 1 linha discreta no fim da resposta.
+* **Checkpoint em 3 Camadas (`rules/rotina-checkpoint-marcos.md`):**
+  - **Camada 1 (Silenciosa):** Hook `Stop` em `hooks.json` (`stop_snapshot.py`) com debounce (15 min ou >= 3 arquivos) salva `.context/auto_snapshot.md` fora do LLM, sem commit/push.
+  - **Camada 2 (Marco Real):** Rodar `checkpoint.py` (`--brain` faz commit local sem push; `--workspace` atualiza `.context/handoff.md`) **somente** ao fechar entrega completa, trocar de projeto, antes de `/compact` ou sob pedido do Kauan. Nunca disparar em ajustes pequenos, correções pontuais ou consultas.
+  - **Camada 3 (Encerramento):** `sync.bat` faz o único `git push` limpo para `origin/main`.
 * **Ao Encerrar a Sessão** ("vou encerrar", "vamos parar por hoje", "pode fechar", "até amanhã"):
   1. **Higiene:** `python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`
   2. **Passagem de Turno:** `python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate` (atualizar `.context/handoff.md` e registrar decisões via `decision-distiller`).

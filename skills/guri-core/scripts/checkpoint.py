@@ -6,7 +6,7 @@ Evita perda de progresso caso a conexao caia ou o terminal feche antes da
 rotina formal de encerramento.
 
 Modos:
-  --brain      Valida e faz commit + push automatico do cerebro (~/.gemini/config)
+  --brain      Valida e faz commit local do cerebro (~/.gemini/config); use --push para enviar ao remoto
   --workspace  Atualiza .context/handoff.md no workspace atual com o marco concluido
 """
 
@@ -85,7 +85,7 @@ def validate_changed_files(repo_dir: Path, rel_paths: list[str]) -> list[str]:
     return errors
 
 
-def checkpoint_brain(message: str, dry_run: bool = False) -> int:
+def checkpoint_brain(message: str, push: bool = False, dry_run: bool = False) -> int:
     if not (CONFIG_DIR / ".git").exists():
         print("[checkpoint] Repo ~/.gemini/config nao possui .git.")
         return 1
@@ -128,6 +128,13 @@ def checkpoint_brain(message: str, dry_run: bool = False) -> int:
         return 1
 
     _, short_hash, _ = run_git(CONFIG_DIR, ["rev-parse", "--short", "HEAD"], timeout=5)
+
+    if not push:
+        print(
+            f"[checkpoint] Commit local salvo ({short_hash}, {len(changed)} arq.). "
+            f"Push fica para o encerramento (ou use --push)."
+        )
+        return 0
 
     rc_push, _, err_push = run_git(CONFIG_DIR, ["push", "origin", "main"], timeout=12)
     if rc_push == 0:
@@ -213,13 +220,23 @@ def checkpoint_workspace(
 
     handoff_path.parent.mkdir(parents=True, exist_ok=True)
     handoff_path.write_text(content, encoding="utf-8")
+
+    # Remove auto_snapshot.md antigo pois o handoff oficial passa a ser a fonte mais recente
+    auto_snap = base_dir / ".context" / "auto_snapshot.md"
+    if auto_snap.is_file():
+        try:
+            auto_snap.unlink()
+        except Exception:
+            pass
+
     print(f"[checkpoint] Handoff atualizado em {handoff_path}")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Auto-checkpoint por marcos do Guri")
-    parser.add_argument("--brain", action="store_true", help="Salva e envia checkpoint do cerebro (~/.gemini/config)")
+    parser.add_argument("--brain", action="store_true", help="Salva commit local do cerebro (~/.gemini/config)")
+    parser.add_argument("--push", action="store_true", help="Envia o commit do cerebro para origin/main (usar com --brain)")
     parser.add_argument("--workspace", action="store_true", help="Atualiza .context/handoff.md no workspace atual")
     parser.add_argument("--msg", default="atualizacao de marco", help="Resumo curto do marco para o commit do cerebro")
     parser.add_argument("--done", action="append", default=[], help="Item concluido no marco (pode repetir)")
@@ -234,7 +251,7 @@ def main() -> int:
 
     exit_code = 0
     if args.brain:
-        rc = checkpoint_brain(args.msg, dry_run=args.dry_run)
+        rc = checkpoint_brain(args.msg, push=args.push, dry_run=args.dry_run)
         if rc != 0:
             exit_code = rc
     if args.workspace:

@@ -1,0 +1,12 @@
+{
+  "guri-stop-snapshot": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python \"skills/guri-core/scripts/stop_snapshot.py\"",
+        "timeout": 8
+      }
+    ]
+  }
+}
