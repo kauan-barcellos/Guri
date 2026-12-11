@@ -13,12 +13,25 @@ Etapas:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import os
 import re
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
+
+try:
+    from rich import box
+    from rich.console import Console, Group
+    from rich.panel import Panel
+    from rich.rule import Rule
+    from rich.table import Table
+
+    HAS_RICH = True
+except ImportError:
+    HAS_RICH = False
 
 # Garante UTF-8 no terminal Windows sem quebrar caracteres Unicode
 if hasattr(sys.stdout, "reconfigure"):
@@ -44,6 +57,9 @@ RESET = "\033[0m"
 SCRIPT_DIR = Path(__file__).resolve().parent
 CONFIG_DIR = SCRIPT_DIR.parents[2]  # ~/.gemini/config
 FETCH_TIMEOUT_SEC = 5
+OSIS_TIMEOUT_SEC = 3
+
+DIAS_SEMANA_CURTO = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
 
 def run_git(repo_dir: Path, args: list[str], timeout: int = 5) -> tuple[int, str, str]:
@@ -164,10 +180,13 @@ def inspect_workspace(cwd: Path) -> dict[str, object]:
 
 
 def find_handoff(cwd: Path, repo_root: Path | None) -> Path | None:
-    """Procura .context/handoff.md no diretorio atual ou na raiz do repositorio Git."""
+    """Procura .context/handoff.md no diretorio atual, raiz do repo ou home."""
     candidates = [cwd / ".context" / "handoff.md"]
     if repo_root and repo_root != cwd:
         candidates.append(repo_root / ".context" / "handoff.md")
+    home_handoff = Path.home() / ".context" / "handoff.md"
+    if home_handoff not in candidates:
+        candidates.append(home_handoff)
 
     for path in candidates:
         if path.is_file():
@@ -226,17 +245,198 @@ def parse_handoff(handoff_path: Path) -> dict[str, object]:
     }
 
 
+def fetch_osis_for_boot(skip_osis: bool = False, timeout_sec: int = OSIS_TIMEOUT_SEC) -> dict[str, object] | None:
+    """Consulta resumo de horas e OSIs via morning_panel.py com fallback rapido."""
+    if skip_osis:
+        return None
+    sys.path.insert(0, str(SCRIPT_DIR))
+    try:
+        import morning_panel  # type: ignore
+
+        return morning_panel.collect_osis_summary(timeout_sec=timeout_sec)
+    except Exception:
+        return {"available": False, "reason": "indisponível no boot"}
+
+
+def _bar(value: float, total: float, width: int = 10) -> str:
+    if total <= 0:
+        return "░" * width
+    ratio = min(1.0, max(0.0, value / total))
+    filled = int(round(ratio * width))
+    return "█" * filled + "░" * (width - filled)
+
+
+def _ansi_to_rich_color(ansi_code: str) -> str:
+    if ansi_code == GREEN:
+        return "green"
+    if ansi_code == YELLOW:
+        return "yellow"
+    if ansi_code == RED:
+        return "red"
+    if ansi_code == CYAN:
+        return "cyan"
+    return "white"
+
+
+def _print_boot_card_rich(
+    sync_result: tuple[str, str, list[str]],
+    ws_info: dict[str, object],
+    handoff_data: dict[str, object] | None,
+    osis_data: dict[str, object] | None,
+    elapsed_ms: int,
+) -> None:
+    """Imprime o card organizado e alinhado em 84 colunas usando Rich."""
+    badge_color, sync_msg, sync_notes = sync_result
+    b_col = _ansi_to_rich_color(badge_color)
+
+    now = datetime.now()
+    dia_txt = DIAS_SEMANA_CURTO[now.weekday()]
+    dt_short = f"{dia_txt}, {now.day:02d}/{now.month:02d} • {now.strftime('%H:%M')}"
+
+    sections: list[object] = []
+
+    # --- Secao 1: Ambiente (Cerebro + Workspace) ---
+    t_env = Table.grid(expand=True, padding=(0, 1))
+    t_env.add_column(width=13, no_wrap=True)
+    t_env.add_column(ratio=1)
+
+    brain_val = f"{sync_msg}"
+    if sync_notes:
+        brain_val += "\n" + "\n".join(f"[yellow]↳ {n}[/yellow]" for n in sync_notes)
+    t_env.add_row(f"[{b_col}]●[/{b_col}] [bold]Cérebro[/bold]", brain_val)
+
+    cwd_display = str(ws_info["cwd"])
+    if ws_info["is_git"]:
+        branch = ws_info["branch"]
+        mod = int(ws_info["modified_count"])  # type: ignore[arg-type]
+        mod_txt = f"[yellow]{mod} pendente(s)[/yellow]" if mod > 0 else "[green]limpo[/green]"
+        ws_val = f"{cwd_display} [dim]([/dim][cyan]{branch}[/cyan] [dim]|[/dim] {mod_txt}[dim])[/dim]"
+        t_env.add_row("[green]●[/green] [bold]Workspace[/bold]", ws_val)
+    else:
+        t_env.add_row(
+            "[dim]○[/dim] [bold]Workspace[/bold]",
+            f"{cwd_display} [dim](sem Git)[/dim]",
+        )
+    sections.append(t_env)
+
+    # --- Secao 2: Passagem de Turno (Handoff) ---
+    sections.append(Rule(style="dim", characters="─"))
+    t_hand = Table.grid(expand=True, padding=(0, 1))
+    t_hand.add_column(width=13, no_wrap=True)
+    t_hand.add_column(ratio=1)
+
+    if handoff_data:
+        dt = handoff_data.get("data_hora") or "sem data"
+        h_lines = [f"Último registro [dim]({dt})[/dim]"]
+        blockers = handoff_data.get("blockers") or []
+        for b in blockers:
+            h_lines.append(f"[yellow]! Bloqueio:[/yellow] {b}")
+        next_steps = handoff_data.get("next_steps") or []
+        for step in next_steps:
+            h_lines.append(f"[cyan]→ Próximo:[/cyan]  {step}")
+        t_hand.add_row("[green]●[/green] [bold]Handoff[/bold]", "\n".join(h_lines))
+    else:
+        t_hand.add_row(
+            "[dim]○[/dim] [bold]Handoff[/bold]",
+            "[dim]nenhum .context/handoff.md encontrado[/dim]",
+        )
+    sections.append(t_hand)
+
+    # --- Secao 3: Horas & OSIs ---
+    if osis_data is not None:
+        sections.append(Rule(style="dim", characters="─"))
+        t_osis = Table.grid(expand=True, padding=(0, 1))
+        t_osis.add_column(width=13, no_wrap=True)
+        t_osis.add_column(ratio=1)
+
+        if osis_data.get("available"):
+            wk_h = float(osis_data.get("week_hours") or 0.0)  # type: ignore[arg-type]
+            wk_t = float(osis_data.get("week_target") or 42.5)  # type: ignore[arg-type]
+            today_h = float(osis_data.get("today_hours") or 0.0)  # type: ignore[arg-type]
+            pending_days = osis_data.get("pending_days") or []
+            pending_h = float(osis_data.get("pending_hours") or 0.0)  # type: ignore[arg-type]
+            top_acts = osis_data.get("top_activities") or []
+
+            bar = _bar(wk_h, wk_t, width=12)
+            pct = int(round(min(100.0, (wk_h / wk_t) * 100.0))) if wk_t > 0 else 0
+            wk_col = "green" if wk_h >= wk_t else ("cyan" if wk_h > 0 else "yellow")
+            today_txt = (
+                f"[green]{today_h:.1f}h[/green]"
+                if today_h >= 8.5
+                else (f"[cyan]{today_h:.1f}h[/cyan]" if today_h > 0 else "[dim]em aberto[/dim]")
+            )
+            badge = "yellow" if pending_days else "green"
+
+            o_lines = [
+                f"[{wk_col}]{bar}[/{wk_col}] [bold]{wk_h:.1f}[/bold]/{wk_t:.1f}h "
+                f"[dim]({pct}%)[/dim]  [dim]|[/dim]  Hoje: {today_txt}"
+            ]
+            if pending_days:
+                dias = ", ".join(f"{d['date']}(-{d['deficit']:.1f}h)" for d in pending_days[:4])  # type: ignore[index]
+                if len(pending_days) > 4:  # type: ignore[arg-type]
+                    dias += f" +{len(pending_days) - 4}"  # type: ignore[arg-type]
+                o_lines.append(
+                    f"[yellow]! Pendências:[/yellow] {len(pending_days)} dia(s) "  # type: ignore[arg-type]
+                    f"({pending_h:.1f}h) [dim]→[/dim] {dias}"
+                )
+            else:
+                o_lines.append("[green]✓ Mês em dia[/green] [dim](sem pendências anteriores)[/dim]")
+
+            if top_acts:
+                top = top_acts[0]  # type: ignore[index]
+                raw_name = str(top["name"]).strip()
+                nome_curto = (raw_name[:60] + "…") if len(raw_name) > 61 else raw_name
+                o_lines.append(
+                    f"[cyan]→ Saldo:[/cyan] [yellow]#{top['id']}[/yellow] {nome_curto} "
+                    f"[green]({top['balance']:.1f}h)[/green] [dim]• guri-hoje[/dim]"
+                )
+
+            t_osis.add_row(f"[{badge}]●[/{badge}] [bold]OSIs[/bold]", "\n".join(o_lines))
+        else:
+            t_osis.add_row(
+                "[dim]○[/dim] [bold]OSIs[/bold]",
+                "[dim]fora da intranet • use [bold]guri-hoje[/bold] na rede da empresa[/dim]",
+            )
+        sections.append(t_osis)
+
+    card_width = 144
+    panel = Panel(
+        Group(*sections),
+        title="[bold red]●[/bold red][bold yellow]●[/bold yellow][bold green]●[/bold green] [bold white]ROTINA DE INICIALIZAÇÃO[/bold white]",
+        title_align="left",
+        subtitle=f"[dim]{dt_short}  •  {elapsed_ms} ms[/dim]",
+        subtitle_align="right",
+        border_style="bright_black",
+        box=box.DOUBLE,
+        width=card_width,
+        padding=(0, 1),
+    )
+
+    console = Console(width=card_width)
+    console.print(panel)
+    console.print()
+
+
 def print_boot_card(
     sync_result: tuple[str, str, list[str]],
     ws_info: dict[str, object],
     handoff_data: dict[str, object] | None,
+    osis_data: dict[str, object] | None,
     elapsed_ms: int,
 ) -> None:
-    """Imprime o card compacto de status da inicializacao."""
+    """Imprime o card compacto de status da inicializacao (84 colunas)."""
+    if HAS_RICH:
+        _print_boot_card_rich(sync_result, ws_info, handoff_data, osis_data, elapsed_ms)
+        return
+
     badge_color, sync_msg, sync_notes = sync_result
 
+    now = datetime.now()
+    dia_txt = DIAS_SEMANA_CURTO[now.weekday()]
+    dt_short = f"{dia_txt}, {now.day:02d}/{now.month:02d} {now.strftime('%H:%M')}"
+
     card_width = 84
-    header_prefix = f"┌─ ROTINA DE INICIALIZAÇÃO ({elapsed_ms} ms) "
+    header_prefix = f"┌─ ROTINA DE INICIALIZAÇÃO • {dt_short} ({elapsed_ms} ms) "
     top_fill = "─" * max(2, card_width - len(header_prefix))
     bottom_bar = "└" + "─" * (card_width - 1)
 
@@ -275,6 +475,51 @@ def print_boot_card(
     else:
         print(f"{CYAN}│{RESET} {DIM}[○]{RESET} {BOLD}Handoff:{RESET}   {DIM}nenhum .context/handoff.md neste workspace{RESET}")
 
+    # 4. Horas & OSIs (complemento do Painel Matinal)
+    if osis_data is not None:
+        if osis_data.get("available"):
+            wk_h = float(osis_data.get("week_hours") or 0.0)  # type: ignore[arg-type]
+            wk_t = float(osis_data.get("week_target") or 42.5)  # type: ignore[arg-type]
+            today_h = float(osis_data.get("today_hours") or 0.0)  # type: ignore[arg-type]
+            pending_days = osis_data.get("pending_days") or []
+            pending_h = float(osis_data.get("pending_hours") or 0.0)  # type: ignore[arg-type]
+            top_acts = osis_data.get("top_activities") or []
+
+            bar = _bar(wk_h, wk_t, width=10)
+            wk_col = GREEN if wk_h >= wk_t else (CYAN if wk_h > 0 else YELLOW)
+            today_txt = (
+                f"{GREEN}{today_h:.1f}h{RESET}"
+                if today_h >= 8.5
+                else (f"{CYAN}{today_h:.1f}h{RESET}" if today_h > 0 else f"{DIM}em aberto{RESET}")
+            )
+            badge = YELLOW if pending_days else GREEN
+            print(
+                f"{CYAN}│{RESET} {badge}[●]{RESET} {BOLD}OSIs:{RESET}      "
+                f"{wk_col}{bar}{RESET} {wk_h:.1f}/{wk_t:.1f}h sem  {DIM}|{RESET}  Hoje: {today_txt}"
+            )
+            if pending_days:
+                dias = ", ".join(f"{d['date']}(-{d['deficit']:.1f}h)" for d in pending_days[:4])  # type: ignore[index]
+                if len(pending_days) > 4:  # type: ignore[arg-type]
+                    dias += f" +{len(pending_days) - 4}"  # type: ignore[arg-type]
+                print(
+                    f"{CYAN}│{RESET}     {YELLOW}[!] Pendente:{RESET} "
+                    f"{len(pending_days)} dia(s) ({pending_h:.1f}h) -> {dias}"  # type: ignore[arg-type]
+                )
+            else:
+                print(f"{CYAN}│{RESET}     {GREEN}[✓] Mês:{RESET}      em dia (sem pendências anteriores)")
+            if top_acts:
+                top = top_acts[0]  # type: ignore[index]
+                nome_curto = str(top["name"])[:34]
+                print(
+                    f"{CYAN}│{RESET}     {CYAN}[→] Saldo:{RESET}    "
+                    f"#{top['id']} {nome_curto} ({top['balance']:.1f}h) {DIM}• guri-hoje{RESET}"
+                )
+        else:
+            print(
+                f"{CYAN}│{RESET} {DIM}[○]{RESET} {BOLD}OSIs:{RESET}      "
+                f"{DIM}fora da intranet (use guri-hoje na rede da empresa){RESET}"
+            )
+
     print(f"{CYAN}{BOLD}{bottom_bar}{RESET}\n")
 
 
@@ -283,6 +528,7 @@ def main() -> int:
     parser.add_argument("--no-banner", action="store_true", help="Nao exibe o banner ASCII")
     parser.add_argument("--no-sync", action="store_true", help="Pula git fetch/pull do cerebro")
     parser.add_argument("--no-handoff", action="store_true", help="Pula leitura do handoff")
+    parser.add_argument("--no-osis", action="store_true", help="Pula consulta de horas/OSIs")
     args = parser.parse_args()
 
     t0 = time.perf_counter()
@@ -291,8 +537,14 @@ def main() -> int:
         show_banner()
 
     cwd = Path.cwd()
-    sync_result = sync_brain(skip_sync=args.no_sync)
-    ws_info = inspect_workspace(cwd)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        fut_sync = pool.submit(sync_brain, args.no_sync)
+        fut_ws = pool.submit(inspect_workspace, cwd)
+        fut_osis = pool.submit(fetch_osis_for_boot, args.no_osis, OSIS_TIMEOUT_SEC)
+
+        sync_result = fut_sync.result()
+        ws_info = fut_ws.result()
+        osis_data = fut_osis.result()
 
     handoff_data = None
     if not args.no_handoff:
@@ -305,7 +557,7 @@ def main() -> int:
                 handoff_data = None
 
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
-    print_boot_card(sync_result, ws_info, handoff_data, elapsed_ms)
+    print_boot_card(sync_result, ws_info, handoff_data, osis_data, elapsed_ms)
     return 0
 
 

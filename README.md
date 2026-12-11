@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="GURI - A mente que pensa" width="100%">
+  <img src="assets/guri_banner.jpg" alt="Guri Terminal Banner" width="100%">
 </p>
 
 <div align="center">

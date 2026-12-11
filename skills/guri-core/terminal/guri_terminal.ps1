@@ -80,6 +80,11 @@ if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorA
 }
 
 # 8. Atalhos das ferramentas do Guri
+function guri-hoje {
+    $script = Join-Path $HOME ".gemini\config\skills\guri-core\scripts\morning_panel.py"
+    python $script @args
+}
+
 function guri-horas {
     $script = Join-Path $HOME ".gemini\config\skills\osis-timesheet-manager\scripts\osis_tracker.py"
     python $script @args
