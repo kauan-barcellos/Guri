@@ -1,8 +1,9 @@
 ---
 name: git-workflow
 description: >-
-  Padrões de fluxo de trabalho Git limpo e commits semânticos (baseado em affaan-m/ECC).
-  Conventional Commits, atomicidade de alterações, isolamento de branches e higiene de repositório.
+  Padrões de fluxo de trabalho Git limpo e commits semânticos (baseado em affaan-m/ECC e obra/superpowers).
+  Use sempre que fizer commits, criar ou fechar branches, usar git worktree, fazer rebase/squash
+  ou auditar higiene do repositório antes de integrar alterações.
 ---
 
 # Git Workflow: Práticas de Rastreabilidade e Histórico Semântico
@@ -77,3 +78,32 @@ Antes de executar `git commit`, realize as checagens:
 
 * **Rebase Local:** Antes de abrir um Pull Request, atualize sua branch com a base mais recente utilizando rebase (`git pull --rebase origin main`) para manter uma linha do tempo clara sem commits de merge redundantes.
 * **Squash no Merge:** Ao concluir um PR com vários commits intermediários de ajuste ("wip", "ajustes no teste"), utilize a opção squash merge para condensar as alterações em uma única entrada semântica no histórico principal.
+
+---
+
+## 6. Isolamento Paralelo com Git Worktrees
+
+Use `git worktree` quando precisar trabalhar em uma feature grande, experimento ou correção urgente em paralelo sem perder o estado da pasta atual nem fazer `stash` arriscado:
+
+1. **Criar worktree fora da árvore atual (pasta irmã):**
+   ```powershell
+   git worktree add ../<repo>-<nome-curto> -b feature/<nome-curto>
+   ```
+2. **Listar worktrees ativos:**
+   ```powershell
+   git worktree list
+   ```
+3. **Remover após integrar:**
+   ```powershell
+   git worktree remove ../<repo>-<nome-curto>
+   git worktree prune
+   ```
+
+---
+
+## 7. Checklist de Fechamento de Branch
+
+Antes de declarar uma branch de desenvolvimento encerrada:
+1. **Validar:** rodar testes, linter e checagem de higiene (`git status --short`).
+2. **Integrar:** escolher 1 caminho limpo (merge/squash na `main` ou PR via `github-repo-manager`).
+3. **Limpar:** apagar a branch local (`git branch -d <branch>`), remover worktree se houver e confirmar que a `main` local está sincronizada com `origin/main`.
