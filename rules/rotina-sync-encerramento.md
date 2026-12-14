@@ -6,7 +6,7 @@ Esta regra e de cumprimento obrigatorio pelo Antigravity ao final de qualquer se
 
 ## Gatilhos de Ativacao
 Quando o usuario disser palavras ou frases como:
-* "Vou encerrar", "vamos parar por hoje", "fechar a sessao", "vou sair", "ate amanha", "tchau", "pode fechar", ou similar.
+* "Vou encerrar", "vamos parar por hoje", "fechar a sessao", "vou sair", "ate amanha", "tchau", "pode fechar", "fecha o dia", ou similar.
 
 ---
 
@@ -16,8 +16,10 @@ Quando o usuario disser palavras ou frases como:
    * Executar o `workspace-janitor` (`python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`) para eliminar arquivos temporarios ou caches orfaos.
    * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` (`python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate`), registrando pendencias e o proximo passo imediato.
 
-2. **Revisar e Salvar Aprendizados:**
-   * Garantir que novas decisoes de bancada foram indexadas via `decision-distiller` ou registradas em `skills/` e `rules/`.
+2. **Segundo Cerebro (`segundo-cerebro`) e Aprendizados:**
+   * Acionar a skill `segundo-cerebro` (`python "$HOME\.gemini\config\skills\segundo-cerebro\scripts\brain_cli.py" inbox`) para triar `00-Entrada/` e mover itens novos para as pastas definitivas do cofre (`C:\Users\kauam.barcellos\Segundo_Cerebro`).
+   * Destilar o que foi conversado de util na sessao, registrar decisoes em `Memoria/decisoes.md` (`brain_cli.py decide`) e erros/solucoes em `Memoria/aprendizados.md` (`brain_cli.py learn`), alem de indexar decisoes de bancada via `decision-distiller` quando aplicavel.
+   * Mostrar em ate 5 linhas o que mudou no Segundo Cerebro e o que ficou sem lugar.
 
 3. **Acionar o Sync e Auditoria do Cerebro:**
    * Rodar o `guri-salvar` ou executar a sincronizacao auditada em `$HOME\.gemini\config`:

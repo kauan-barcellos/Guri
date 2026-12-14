@@ -38,8 +38,8 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
    * **Firmware Embarcado:** `embedded-c-cpp-patterns`, `platformio-workflow`.
    * **Ensaios e DAQ:** `labjack-lua`, `leitor-catman`, `data-quicklook` (gráficos 300 DPI), `electrical-panel-analyzer`.
    * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.
-   * **Documentação, Diagramas, Áudio e OSIs:** `executive-summary` (relatórios de 1 página), `tech-doc-writer`, `drawio`, `transcricao-audio-whisperx` (WhisperX + pyannote), `osis-timesheet-manager`, `seu-tom-de-voz`.
-   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
+   * **Documentação, Diagramas, Áudio e OSIs:** `executive-summary` (relatórios de 1 página), `tech-doc-writer`, `drawio`, `transcricao-audio-whisperx` (WhisperX + pyannote), `osis-timesheet-manager`, `seu-tom-de-voz`, `brandon-chat-analyzer`.
+   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `segundo-cerebro` (cofre Markdown + BM25 em `C:\Users\kauam.barcellos\Segundo_Cerebro`), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
    * **Conformidade e Direito:** `lgpd-audit` (orquestrador com 18 módulos sob demanda em `skills/lgpd-audit/modules/`) e `advogado-especialista`.
 3. **Nível 3 (Subagente JIT):** Tarefas complexas (auditorias extensas, leitura de múltiplos arquivos, falhas de build) ativam temporariamente especialistas de `$HOME\.gemini\config\agents\INDEX.md` (85 perfis) em contexto isolado.
 
@@ -84,7 +84,8 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
   - **Camada 1 (Silenciosa):** Hook `Stop` em `hooks.json` (`stop_snapshot.py`) com debounce (15 min ou >= 3 arquivos) salva `.context/auto_snapshot.md` fora do LLM, sem commit/push.
   - **Camada 2 (Marco Real):** Rodar `checkpoint.py` (`--brain` faz commit local sem push; `--workspace` atualiza `.context/handoff.md`) **somente** ao fechar entrega completa, trocar de projeto, antes de `/compact` ou sob pedido do Kauan. Nunca disparar em ajustes pequenos, correções pontuais ou consultas.
   - **Camada 3 (Encerramento):** `sync.bat` faz o único `git push` limpo para `origin/main`.
-* **Ao Encerrar a Sessão** ("vou encerrar", "vamos parar por hoje", "pode fechar", "até amanhã"):
+* **Ao Encerrar a Sessão** ("vou encerrar", "vamos parar por hoje", "pode fechar", "até amanhã", "fecha o dia"):
   1. **Higiene:** `python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`
-  2. **Passagem de Turno:** `python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate` (atualizar `.context/handoff.md` e registrar decisões via `decision-distiller`).
-  3. **Validação e Sync:** rodar `validate_repo.py` e executar `$HOME\.gemini\config\sync.bat` (validando `HEAD == origin/main`).
+  2. **Segundo Cérebro (`segundo-cerebro`):** rodar `python "$HOME\.gemini\config\skills\segundo-cerebro\scripts\brain_cli.py" inbox`, triar `00-Entrada/` para a pasta definitiva, registrar decisões/aprendizados da sessão em `Memoria/decisoes.md` e `aprendizados.md` e resumir em até 5 linhas o que entrou no cofre.
+  3. **Passagem de Turno:** `python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate` (atualizar `.context/handoff.md` e registrar decisões via `decision-distiller`).
+  4. **Validação e Sync:** rodar `validate_repo.py` e executar `$HOME\.gemini\config\sync.bat` (validando `HEAD == origin/main`).
