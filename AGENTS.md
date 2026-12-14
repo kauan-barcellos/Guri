@@ -26,6 +26,7 @@ Antes de agir ou chamar ferramentas em tarefas técnicas:
    * `pesquisa-tavily`: consultas factuais diretas, soluções de erro e contexto limpo.
    * `pesquisa-firecrawl`: documentações densas, páginas JS e datasheets/PDFs extensos.
    * `pesquisa-brave`: varredura rápida de alternativas e mapeamento de repositórios.
+   * `pesquisa-apify`: Google Maps (fichas/avaliações), Instagram (posts/engajamento) e preços/sites com JS sob trava de custo (`<= 50` itens, `<= US$ 0.50`) e cache diário.
    * `doc-deepdive-scraper` e `github-repo-inspector`: extração cirúrgica de pinagens, APIs e exemplos de código sem inchar o contexto.
 
 ---
