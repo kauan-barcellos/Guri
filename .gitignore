@@ -1,4 +1,4 @@
-﻿# Arquivos de log e cache temporario
+# Arquivos de log e cache temporario
 *.log
 *.tmp
 *.FCBak
@@ -14,3 +14,7 @@ Thumbs.db
 
 # Credenciais locais de plugins
 auth.json
+
+# Segredos locais
+.env
+.env.*

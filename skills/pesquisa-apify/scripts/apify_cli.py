@@ -65,7 +65,7 @@ def load_apify_token() -> str | None:
     for env_path in env_candidates:
         if not env_path.exists():
             continue
-        for raw_line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        for raw_line in env_path.read_text(encoding="utf-8-sig", errors="ignore").splitlines():
             line = raw_line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
