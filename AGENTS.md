@@ -38,11 +38,14 @@ O Guri opera como Engenheiro Coordenador via `subagent-orchestrator-jit`:
    * **Hardware, PCB e Elétrica:** `kicad10-pcb-designer`, `kicad10-hardware-design`, `kicad-regime-classifier`, `bom-lifecycle-auditor`, `embedded-pinout-planner`, `hardware-adr`, `qelectrotech`.
    * **Firmware Embarcado:** `embedded-c-cpp-patterns`, `platformio-workflow`.
    * **Ensaios e DAQ:** `labjack-lua`, `leitor-catman`, `data-quicklook` (gráficos 300 DPI), `electrical-panel-analyzer`.
-   * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.
+   * **Planejamento e Código:** `brainstorm-to-spec`, `plan-executor`, `ponytail` (código mínimo via Escada de 7 Degraus sem cortar segurança/testes), `python-testing`, `tdd-cycle-orchestrator`, `systematic-debugging`, `systematic-code-reviewer`, `git-workflow`.
    * **Documentação, Diagramas, Áudio e OSIs:** `executive-summary` (relatórios de 1 página), `tech-doc-writer`, `drawio`, `transcricao-audio-whisperx` (WhisperX + pyannote), `osis-timesheet-manager`, `seu-tom-de-voz`, `brandon-chat-analyzer`.
-   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `segundo-cerebro` (cofre Markdown + BM25 em `C:\Users\kauam.barcellos\Segundo_Cerebro`), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
+   * **Memória, Identidade, Roteamento e Higiene:** `guri-core` (banner e stack de terminal), `skill-creator` (criação, validação e teste A/B de skills), `segundo-cerebro` (cofre Markdown + BM25 em `C:\Users\kauam.barcellos\Segundo_Cerebro`), `skill-vault-router` (busca sob demanda nas 1.700+ skills do acervo externo via `tools/skill_router.py`), `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`.
    * **Conformidade e Direito:** `lgpd-audit` (orquestrador com 18 módulos sob demanda em `skills/lgpd-audit/modules/`) e `advogado-especialista`.
 3. **Nível 3 (Subagente JIT):** Tarefas complexas (auditorias extensas, leitura de múltiplos arquivos, falhas de build) ativam temporariamente especialistas de `$HOME\.gemini\config\agents\INDEX.md` (85 perfis) em contexto isolado.
+4. **Acionamento Automático por Intenção (Sem Precisar Citar o Nome):**
+   * **Criar, editar ou calibrar qualquer skill:** carregar e seguir obrigatoriamente `skill-creator`.
+   * **Escrever código novo, refatorar, ajustar ou revisar código:** aplicar obrigatoriamente os padrões de `ponytail` (Escada de 7 Degraus, código mínimo sem cortar validação, tratamento de erro, segurança ou testes).
 
 ---
 
