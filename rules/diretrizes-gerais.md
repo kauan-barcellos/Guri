@@ -17,6 +17,9 @@
 * [mcp-escrita-google-office.md](mcp-escrita-google-office.md): combinação de `seu-tom-de-voz` + `humanizer` em Google Docs/Sheets/Slides e Office.
 * [analise-de-prompt-e-pesquisa.md](analise-de-prompt-e-pesquisa.md): uso de DSPy, Fabric, Promptfoo e roteamento de pesquisa externa (Tavily, Firecrawl, Brave).
 * [governanca-repositorio.md](governanca-repositorio.md): padrões permanentes de organização, Progressive Disclosure, validação e higiene do repo.
+* [commands-quick-ref.md](commands-quick-ref.md): folha de cola rápida com comandos, ferramentas, hooks e classificação de skills.
+* [prompt-base.md](prompt-base.md): templates oficiais (Full XML e Mini) de Engenharia de Prompt e Contexto.
+* [out-of-scope.md](out-of-scope.md): decisões arquiteturais permanentemente fechadas.
 * [rotina-sync-encerramento.md](rotina-sync-encerramento.md): passo a passo completo da rotina de encerramento de sessão e handoff.
 
 ---

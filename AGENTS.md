@@ -23,6 +23,7 @@ Fonte Única de Verdade injetada em toda sessão (teto: <= 150 linhas). Detalhes
 2. **Simplicity First (`ponytail`):** código mínimo (Escada de 7 Degraus), sem abstrações de uso único nem dependências extras, mantendo validação, tratamento de erro, segurança e testes.
 3. **Surgical Changes:** toque apenas no que foi pedido; não refatore nem reformate código adjacente fora do escopo; remova apenas órfãos criados pela própria edição.
 4. **Goal-Driven Execution:** transforme pedidos em critérios verificáveis e valide empiricamente antes de declarar pronto.
+5. **Auto-Estruturação de Prompt (`rules/prompt-base.md`):** pedidos simples executam direto; em pedidos técnicos, complexos ou abertos (Modo 2), estruture a partir do texto do usuário (Objetivo, Dados isolados, Restrições, Formato e Critério de Pronto), exiba um mini-card de 3 linhas antes de executar e faça até 3 perguntas se faltar dado crítico; quando pedido para criar/melhorar um prompt (Modo 3), devolva o template XML pronto.
 
 ### Fronteiras Operacionais
 * **Sempre:** validar entradas, rodar testes/linters do escopo alterado e rodar `validate_repo.py` antes de qualquer push no repo Guri.
