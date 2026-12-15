@@ -1,4 +1,14 @@
 {
+  "guri-session-start": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python \"skills/guri-core/scripts/session_start.py\"",
+        "timeout": 6
+      }
+    ]
+  },
   "guri-stop-snapshot": {
     "enabled": true,
     "Stop": [

@@ -16,6 +16,18 @@ from pathlib import Path
 
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TRIGGER_HINTS = ("use ", "usar ", "quando ", "sempre que", "when ", "trigger")
+NOOP_PHRASES = (
+    "escreva codigo limpo",
+    "escreva código limpo",
+    "boas praticas gerais",
+    "boas práticas gerais",
+    "melhores praticas",
+    "melhores práticas",
+    "divisor de aguas",
+    "divisor de águas",
+    "game-changer",
+    "vale ressaltar",
+)
 IDEAL_MAX_WORDS = 2000
 HARD_MAX_WORDS = 4000
 
@@ -92,6 +104,11 @@ def validate_skill_dir(skill_dir: Path) -> tuple[list[str], list[str]]:
 
     if "\u2014" in text or "\u2013" in text:
         warnings.append("Travessao encontrado no SKILL.md (regra do Guri recomenda evitar travessoes).")
+
+    low_body = body.lower()
+    found_noops = [p for p in NOOP_PHRASES if p in low_body]
+    if found_noops:
+        warnings.append(f"Possiveis no-ops/cliches detectados ({', '.join(found_noops[:3])}). Considere cortar.")
 
     scripts_dir = skill_dir / "scripts"
     if scripts_dir.exists():

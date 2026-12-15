@@ -29,13 +29,19 @@ Percorra na ordem e pare assim que a resposta for **sim**:
 
 ---
 
-## 2. Zona Protegida (Nunca Cortar)
+## 2. Zona Protegida e Mudancas Cirurgicas (Nunca Cortar)
 
 Minimalismo **nunca** autoriza remover protecoes reais. Mantenha sempre:
 - **Validacao de entradas** externas (usuario, API, arquivos, argumentos CLI).
 - **Tratamento de erro** onde ha risco de crash silencioso ou perda de dados.
 - **Seguranca** (autenticacao, autorizacao, sanitizacao, segredos em variaveis de ambiente).
 - **Acessibilidade** (em interfaces) e **testes da logica de risco**.
+
+### Regra de Mudancas Cirurgicas (Karpathy)
+Ao editar codigo existente:
+- Toque apenas nas linhas necessarias para o pedido; nao refatore nem reformate codigo ou comentarios adjacentes que funcionam.
+- Limpe apenas imports, variaveis ou helpers que **sua** alteracao deixou orfaos (mencione codigo morto pre-existente sem apagar por conta propria).
+- Referencia quantitativa: funcoes curtas (`<= 50` linhas quando natural), aninhamento maximo de 4 niveis e preferencia por dados imutaveis quando evitar efeito colateral.
 
 ---
 

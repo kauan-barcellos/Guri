@@ -31,5 +31,6 @@ Todo diff gerado deve ser inspecionado ativamente contra as categorias de vulner
 ## 2. Protocolo de Acao Pre-Commit
 
 1. **Auto-Critica Ativa:** Nao pergunte "o que esta certo?", mas sim: *"Se este codigo falhar em producao daqui a 3 meses, qual sera a causa raiz?"* e *"O que da para apagar aqui sem perder nada?"*.
-2. **Correcao Silenciosa:** Se um caso de borda ou excesso for detectado durante a revisao, refatore imediatamente o codigo antes de entregar ao usuario.
-3. **Resumo Executivo:** Classifique pendencias em **Corrigir agora / Corrigir logo / Pode esperar / Pode apagar**, e informe as protecoes adicionadas (ex: `✓ Inserido timeout de 15s e reaproveitado helper existente`).
+2. **Revisao Multiperspectiva (para mudancas criticas/extensas):** quando o diff envolver multiplas camadas (API, banco, hardware, seguranca), divida a revisao em 4 lentes (em paralelo via subagentes quando justificar): **Factual/Contrato**, **Seguranca**, **Minimalismo/Redundancia** e **Consistencia/Surgical Diff** (toda linha alterada rastreia diretamente ao pedido?).
+3. **Correcao Silenciosa:** Se um caso de borda ou excesso for detectado durante a revisao, refatore imediatamente o codigo antes de entregar ao usuario.
+4. **Resumo Executivo:** Classifique pendencias em **Corrigir agora / Corrigir logo / Pode esperar / Pode apagar**, e informe as protecoes adicionadas (ex: `✓ Inserido timeout de 15s e reaproveitado helper existente`).
