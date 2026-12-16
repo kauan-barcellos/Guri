@@ -34,12 +34,24 @@ Antes de iniciar qualquer execução, analise a solicitação do usuário e enqu
 * **Critérios:** Implementação de novas funcionalidades em até 2 arquivos, escrita de testes convencionais, refatorações moderadas ou criação de commits semânticos.
 * **Ação:** O agente principal implementa seguindo as diretrizes das Skills carregadas (`python-testing`, `git-workflow`, `search-first`).
 
-### Nível 3: Alta Complexidade e Criticidade (Ativação Dinâmica JIT)
-* **Critérios Obrigatórios (pelo menos um deve ser atendido):**
-  1. **Volume de Leitura:** A análise exige ler mais de 3 arquivos grandes ou analisar centenas de linhas de traceback/logs.
-  2. **Necessidade de Imparcialidade:** Auditoria de segurança, code review adversarial pré-commit ou revisão de regressões lógicas.
-  3. **Operação de Alto Risco:** Alteração estrutural em banco de dados em produção, migrações com dados reais ou configurações de rede.
-  4. **Falha Persistente:** O compilador ou teste quebrou mais de duas vezes com erros complexos de tipagem ou dependência.
+### Nível 3: Alta Complexidade e Criticidade (Ativação Dinâmica JIT Obrigatória)
+* **Gatilhos Obrigatórios (basta 1 para exigir `invoke_subagent`, sem absorver tudo no turno principal):**
+  1. **Paralelismo Real (2+ frentes independentes):** editar múltiplas skills/módulos ou executar análises sem dependência mútua.
+  2. **Volume de Leitura:** ler mais de 3 arquivos grandes, vários repositórios ou centenas de linhas de logs/transcripts.
+  3. **Novo Script/Módulo ou Mudança >2 Arquivos:** delegar testes de casos de borda ou revisão adversarial antes de fechar a entrega.
+  4. **Imparcialidade ou Alto Risco:** auditoria de segurança, migração com dados reais, banco em produção ou configuração de rede.
+  5. **Falha Persistente:** compilação ou teste quebrou mais de 2 vezes seguidas no mesmo problema.
+
+### Tabela Rápida: Gatilho -> Subagente Padrão
+| Cenário / Gatilho | Subagente Recomendado |
+| :--- | :--- |
+| Varredura de codebase, logs extensos ou pesquisa multi-arquivo | `research` |
+| Testes unitários, casos de borda e validação de novo script/módulo | `test-engineer` |
+| Decomposição de arquitetura ou plano complexo | `planner-architect` |
+| Auditoria de segurança, segredos ou OWASP | `security-auditor` / `network-security` |
+| Firmware embarcado (ESP32, STM32, Arduino, LabJack/Lua) | `esp32-specialist`, `stm32-specialist`, `arduino-specialist`, `embedded-firmware` |
+| Backend, Frontend, Dados, Infra ou Migração | `api-specialist`, `frontend-specialist`, `data-engineer`, `devops-engineer`, `migration-specialist` |
+| Revisão adversarial geral, governança Guri ou tarefas paralelas de escrita | `self` |
 
 ---
 

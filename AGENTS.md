@@ -41,7 +41,11 @@ Fonte Única de Verdade injetada em toda sessão (teto: <= 150 linhas). Detalhes
   - **Pesquisa Externa:** `pesquisa-tavily`, `pesquisa-firecrawl`, `pesquisa-brave`, `pesquisa-apify`, `doc-deepdive-scraper`, `github-repo-inspector`.
   - **Documentos, Leitura, Áudio e OSIs:** `leitor-universal`, `executive-summary`, `tech-doc-writer`, `drawio`, `transcricao-audio-whisperx`, `osis-timesheet-manager`, `seu-tom-de-voz`, `humanizer`, `brandon-chat-analyzer`.
   - **Memória, Governança e Direito:** `guri-core`, `skill-creator`, `segundo-cerebro`, `skill-vault-router`, `token-optimization`, `organizador-documentos`, `session-handoff`, `decision-distiller`, `workspace-janitor`, `agent-memory`, `subagent-orchestrator-jit`, `lgpd-audit`, `advogado-especialista`.
-* **Nível 3 (Subagente JIT):** tarefas extensas ou auditorias multiperspectiva acionam especialistas de `agents/INDEX.md` em paralelo quando independentes.
+* **Nível 3 (Subagente JIT Obrigatório via `invoke_subagent`):** delegar para `agents/INDEX.md` (ou `research`, `test-engineer`, `self`) sempre que qualquer gatilho abaixo ocorrer:
+  - **2+ frentes independentes** (múltiplos módulos, skills ou análises paralelas) -> paralelizar via `invoke_subagent`.
+  - **Leitura ampla (>3 arquivos grandes ou logs extensos)** -> delegar varredura para `research` para preservar contexto.
+  - **Novo script/módulo ou mudança >2 arquivos** -> delegar testes de borda ou revisão adversarial para `test-engineer` / `security-auditor` / `self` antes de concluir.
+  - **Falha persistente (>2 tentativas)** ou **alto risco** -> acionar o especialista do domínio (`esp32-specialist`, `stm32-specialist`, `arduino-specialist`, `embedded-firmware`, `api-specialist`, `devops-engineer`, etc.).
 * **Disparo Automático (`Model-invoked`, sem precisar citar o nome):**
   - Criar, editar ou calibrar skill -> `skill-creator`.
   - Escrever, refatorar ou revisar código -> `ponytail` (+ `systematic-code-reviewer` antes de commit).
