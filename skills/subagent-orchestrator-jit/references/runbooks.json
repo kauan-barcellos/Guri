@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0",
+  "policy": {
+    "max_retries_per_task": 3,
+    "default_gate_agent": "reality-checker",
+    "forbid_scope_creep_on_fix": true,
+    "require_empirical_evidence": true
+  },
+  "runbooks": [
+    {
+      "id": "pcb-novo-projeto",
+      "title": "Novo Projeto de PCB (KiCad 10 + JLCPCB)",
+      "trigger_keywords": [
+        "pcb",
+        "kicad",
+        "esquematico",
+        "layout",
+        "jlcpcb",
+        "placa"
+      ],
+      "phases": [
+        {
+          "phase": "1-spec-e-pinout",
+          "skills": [
+            "brainstorm-to-spec",
+            "embedded-pinout-planner",
+            "hardware-adr"
+          ],
+          "agents": [
+            "planner-architect"
+          ],
+          "activation": "always",
+          "exit_gate": "SPEC.md congelado e mapa de pinos sem colisao de perifericos ou strapping pins"
+        },
+        {
+          "phase": "2-esquematico-e-bom",
+          "skills": [
+            "kicad10-pcb-designer",
+            "kicad10-hardware-design",
+            "bom-lifecycle-auditor"
+          ],
+          "agents": [],
+          "activation": "always",
+          "exit_gate": "ERC com 0 erros e pecas verificadas no banco JLCPCB/LCSC"
+        },
+        {
+          "phase": "3-layout-e-roteamento",
+          "skills": [
+            "kicad-regime-classifier",
+            "kicad10-pcb-designer"
+          ],
+          "agents": [],
+          "activation": "always",
+          "exit_gate": "DRC com 0 erros, segregacao potencia/sinais e DFM JLCPCB atendidos"
+        },
+        {
+          "phase": "4-gate-final",
+          "skills": [
+            "evidence-backed-verification"
+          ],
+          "agents": [
+            "reality-checker"
+          ],
+          "activation": "always",
+          "exit_gate": "Veredito PASS com logs reais de ERC/DRC e gerbers/BOM conferidos"
+        }
+      ]
+    },
+    {
+      "id": "ensaio-catman-relatorio",
+      "title": "Analise de Ensaio DAQ (Catman / LabJack) e Relatorio",
+      "trigger_keywords": [
+        "catman",
+        "daq",
+        ".bin",
+        ".tst",
+        "ensaio",
+        "torque",
+        "impacto"
+      ],
+      "phases": [
+        {
+          "phase": "1-leitura-e-inspecao",
+          "skills": [
+            "leitor-catman",
+            "data-quicklook"
+          ],
+          "agents": [
+            "data-engineer"
+          ],
+          "activation": "always",
+          "exit_gate": "Canais, taxa de amostragem e estatisticas basicas (pico, media, RMS) extraidos sem corrupcao"
+        },
+        {
+          "phase": "2-visualizacao-e-sintese",
+          "skills": [
+            "matplotlib",
+            "executive-summary"
+          ],
+          "agents": [],
+          "activation": "always",
+          "exit_gate": "Graficos limpos gerados e resumo executivo de 1 pagina pronto"
+        },
+        {
+          "phase": "3-gate-final",
+          "skills": [
+            "evidence-backed-verification"
+          ],
+          "agents": [
+            "reality-checker"
+          ],
+          "activation": "as_needed",
+          "exit_gate": "Numeros do relatorio conferidos contra saida bruta dos scripts"
+        }
+      ]
+    },
+    {
+      "id": "firmware-embarcado",
+      "title": "Desenvolvimento de Firmware (ESP32, STM32, Arduino, LabJack Lua)",
+      "trigger_keywords": [
+        "firmware",
+        "esp32",
+        "stm32",
+        "arduino",
+        "platformio",
+        "labjack",
+        "lua"
+      ],
+      "phases": [
+        {
+          "phase": "1-arquitetura-e-pinout",
+          "skills": [
+            "brainstorm-to-spec",
+            "embedded-pinout-planner"
+          ],
+          "agents": [
+            "planner-architect"
+          ],
+          "activation": "as_needed",
+          "exit_gate": "Requisitos, limites de RAM/ISR e pinagem validados"
+        },
+        {
+          "phase": "2-implementacao",
+          "skills": [
+            "embedded-c-cpp-patterns",
+            "platformio-workflow",
+            "labjack-lua",
+            "ponytail"
+          ],
+          "agents": [
+            "esp32-specialist",
+            "stm32-specialist",
+            "arduino-specialist",
+            "embedded-firmware"
+          ],
+          "activation": "always",
+          "exit_gate": "Compilacao limpa sem warnings criticos (PlatformIO / arduino-cli / sintaxe Lua)"
+        },
+        {
+          "phase": "3-testes-e-gate",
+          "skills": [
+            "evidence-backed-verification",
+            "systematic-code-reviewer"
+          ],
+          "agents": [
+            "test-engineer",
+            "reality-checker"
+          ],
+          "activation": "always",
+          "exit_gate": "Testes unitarios/nativos passando e veredito PASS com log de compilacao"
+        }
+      ]
+    },
+    {
+      "id": "auditoria-painel-eletrico",
+      "title": "Auditoria e Documentacao de Painel Eletrico (PDF / QElectroTech)",
+      "trigger_keywords": [
+        "painel",
+        "diagrama eletrico",
+        "qelectrotech",
+        ".qet",
+        "chicote",
+        "tag"
+      ],
+      "phases": [
+        {
+          "phase": "1-extracao-e-analise",
+          "skills": [
+            "electrical-panel-analyzer",
+            "leitor-universal"
+          ],
+          "agents": [],
+          "activation": "always",
+          "exit_gate": "Dimensoes, layout interno/externo e TAGs extraidos sem alucinacao"
+        },
+        {
+          "phase": "2-diagrama-e-documentacao",
+          "skills": [
+            "qelectrotech",
+            "tech-doc-writer"
+          ],
+          "agents": [],
+          "activation": "as_needed",
+          "exit_gate": "Lista de cabos, BOM eletrica e relatorio Markdown gerados"
+        },
+        {
+          "phase": "3-gate-final",
+          "skills": [
+            "evidence-backed-verification"
+          ],
+          "agents": [
+            "reality-checker"
+          ],
+          "activation": "always",
+          "exit_gate": "TAGs e conexoes cruzadas contra o desenho fonte com lacunas explicitadas"
+        }
+      ]
+    },
+    {
+      "id": "nova-skill-ou-modulo-guri",
+      "title": "Criacao ou Evolucao de Skill / Script no Repositorio Guri",
+      "trigger_keywords": [
+        "criar skill",
+        "nova skill",
+        "editar skill",
+        "modulo guri",
+        "script guri"
+      ],
+      "phases": [
+        {
+          "phase": "1-desenho-e-implementacao",
+          "skills": [
+            "skill-creator",
+            "ponytail"
+          ],
+          "agents": [
+            "self"
+          ],
+          "activation": "always",
+          "exit_gate": "SKILL.md conciso e script minimo sem dependencias extras"
+        },
+        {
+          "phase": "2-testes-e-revisao",
+          "skills": [
+            "python-testing",
+            "systematic-code-reviewer"
+          ],
+          "agents": [
+            "test-engineer",
+            "reality-checker"
+          ],
+          "activation": "always",
+          "exit_gate": "Casos positivo e negativo testados empiricamente"
+        },
+        {
+          "phase": "3-validacao-repo",
+          "skills": [
+            "git-hygiene-and-secrets",
+            "git-workflow"
+          ],
+          "agents": [],
+          "activation": "always",
+          "exit_gate": "validate_skill.py (0 erros) e validate_repo.py com Score 100/100"
+        }
+      ]
+    }
+  ]
+}

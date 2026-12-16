@@ -1,6 +1,6 @@
 # Catálogo Completo de Subagentes Especializados (JIT)
 
-Este catálogo centraliza todas as **85 especificações de subagentes** disponíveis no ecossistema, organizadas por contexto e funcionalidade.
+Este catálogo centraliza todas as **86 especificações de subagentes** disponíveis no ecossistema, organizadas por contexto e funcionalidade.
 O Guri utiliza `subagent-orchestrator-jit` e a busca unificada em `tools/skill_router.py --agents` (ou `--all`) para selecionar o perfil exato sob demanda via `define_subagent` e `invoke_subagent` em tarefas Nível 3.
 
 ---
@@ -33,10 +33,11 @@ O Guri utiliza `subagent-orchestrator-jit` e a busca unificada em `tools/skill_r
 
 ---
 
-### Revisão de Código e Qualidade (25)
+### Revisão de Código e Qualidade (26)
 
 | Subagente | Arquivo | Quando Acionar / Foco |
 | :--- | :--- | :--- |
+| **reality-checker** | [reality-checker.md](file:///C:/Users/kauam.barcellos/.gemini/config/agents/reality-checker.md) | Auditor critico de prontidao baseado em evidencia empirica (padrao NEEDS WORK, teto de 3 voltas e validacao contra criterios objetivos). |
 | **code-reviewer** | [code-reviewer.md](file:///C:/Users/kauam.barcellos/.gemini/config/agents/code-reviewer.md) | Expert code review specialist. Proactively reviews code for quality, security, and maintainability. Use immediately after writing or modifying code. MUST BE USED for all co... |
 | **commit-reviewer** | [commit-reviewer.md](file:///C:/Users/kauam.barcellos/.gemini/config/agents/commit-reviewer.md) | Reviews a staged diff and drafts a Conventional Commits-compliant message matching the repository's actual history norms. Use before committing, or when asked to write or c... |
 | **code-simplifier** | [code-simplifier.md](file:///C:/Users/kauam.barcellos/.gemini/config/agents/code-simplifier.md) | Simplifies and refines code for clarity, consistency, and maintainability while preserving behavior. Focus on recently modified code unless instructed otherwise. |

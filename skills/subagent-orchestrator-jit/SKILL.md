@@ -51,6 +51,7 @@ Antes de iniciar qualquer execução, analise a solicitação do usuário e enqu
 | Auditoria de segurança, segredos ou OWASP | `security-auditor` / `network-security` |
 | Firmware embarcado (ESP32, STM32, Arduino, LabJack/Lua) | `esp32-specialist`, `stm32-specialist`, `arduino-specialist`, `embedded-firmware` |
 | Backend, Frontend, Dados, Infra ou Migração | `api-specialist`, `frontend-specialist`, `data-engineer`, `devops-engineer`, `migration-specialist` |
+| Gate final de prontidão, auditoria cética baseada em evidência | `reality-checker` |
 | Revisão adversarial geral, governança Guri ou tarefas paralelas de escrita | `self` |
 
 ---
@@ -102,3 +103,31 @@ O orquestrador consulta o catálogo sob demanda, garantindo custo zero de tokens
 
 ## 5. Integração com Fan-Out e MapReduce
 Quando a tarefa de Nível 3 envolver varredura massiva de mais de 10 arquivos independentes ou auditoria concorrente de múltiplos repositórios, o orquestrador JIT convoca o padrão [subagent-orchestrator-mapreduce](file:///C:/Users/kauam.barcellos/.gemini/config/skills/subagent-orchestrator-mapreduce/SKILL.md) para processamento distribuído.
+---
+
+## 6. Contrato de Handoff entre Subagentes e Teto de 3 Voltas
+
+Toda invocacao Nível 3 via `invoke_subagent` deve enviar um prompt delimitado com 4 blocos obrigatorios:
+1. **Contexto:** estado atual e objetivo da sub-tarefa.
+2. **Arquivos:** caminhos absolutos exatos que o subagente deve ler ou alterar.
+3. **Criterio de Aceite:** condicoes verificaveis que definem pronto.
+4. **Evidencia Obrigatoria:** prova que precisa voltar no parecer (saida de teste, comando, diff ou tabela auditada).
+
+### Regras do Ciclo de Revisao (`Builder <-> Reality Checker`)
+* **Gate cético:** entregas criticas ou multi-arquivo passam pelo perfil `reality-checker` (`agents/reality-checker.md`), que parte de `NEEDS WORK` e exige prova empirica.
+* **Escopo travado em correcao:** quando o gate emitir `FAIL`, o ciclo de correcao edita apenas os defeitos apontados, proibindo adicionar novas funcionalidades.
+* **Teto rigido de 3 tentativas:** se a mesma tarefa falhar 3 vezes no gate, interromper o loop e entregar um **Relatorio de Escalacao** ao usuario (historico das 3 tentativas, causa raiz provavel e opcoes de decisao).
+
+---
+
+## 7. Runbooks Declarativos (`references/runbooks.json`)
+
+Para fluxos recorrentes de engenharia, consulte [runbooks.json](references/runbooks.json) antes de montar o plano de execucao. Cada runbook define fases, skills locais, subagentes (`always` ou `as_needed`) e o `exit_gate` obrigatorio:
+
+| Runbook ID | Escopo | Gate Final |
+| :--- | :--- | :--- |
+| `pcb-novo-projeto` | KiCad 10 + JLCPCB (pinout, esquematico, BOM, layout) | `reality-checker` (ERC/DRC 0 erros) |
+| `ensaio-catman-relatorio` | Leitura Catman/LabJack, estatisticas, graficos e resumo | `reality-checker` (conferencia numerica) |
+| `firmware-embarcado` | ESP32, STM32, Arduino, PlatformIO e LabJack Lua | `test-engineer` + `reality-checker` |
+| `auditoria-painel-eletrico` | Analise visual de paineis, QElectroTech e BOM eletrica | `reality-checker` (TAGs e lacunas) |
+| `nova-skill-ou-modulo-guri` | Criacao/edicao de skill ou script no repositorio Guri | `test-engineer` + `reality-checker` + `validate_repo.py` |
