@@ -14,7 +14,7 @@ Quando o usuario disser palavras ou frases como:
 
 1. **Passagem de Turno e Higienizacao:**
    * Executar o `workspace-janitor` (`python "$HOME\.gemini\config\skills\workspace-janitor\scripts\janitor.py" --clean`) para eliminar arquivos temporarios ou caches orfaos.
-   * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` (`python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate`), registrando pendencias e o proximo passo imediato.
+   * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` passando itens reais (`python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate --done "..." --next "..."`) e validar obrigatoriamente com `--check` (codigo 0, sem placeholders nem `Branch Git: N/A`).
 
 2. **Segundo Cerebro (`segundo-cerebro`) e Aprendizados:**
    * Acionar a skill `segundo-cerebro` (`python "$HOME\.gemini\config\skills\segundo-cerebro\scripts\brain_cli.py" inbox`) para triar `00-Entrada/` e mover itens novos para as pastas definitivas do cofre (`C:\Users\kauam.barcellos\Segundo_Cerebro`).

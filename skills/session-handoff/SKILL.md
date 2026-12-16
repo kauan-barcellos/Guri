@@ -51,20 +51,23 @@ Toda passagem de turno e registrada em um arquivo centralizado no projeto em `.c
 3. Reportar ao usuario em 2 a 3 linhas o estado encontrado e confirmar se prossegue com o proximo passo imediato.
 
 ### Ao Finalizar uma Sessao ou Marco
-1. Executar o script auxiliar `python scripts/handoff.py --generate` para capturar os arquivos modificados no git.
-2. Atualizar o bloco de pendencias e o proximo passo imediato.
-3. Salvar o arquivo antes de encerrar o turno ou antes de acionar comandos de compactacao de contexto.
+1. Executar `python scripts/handoff.py --generate` passando obrigatoriamente `--done` e `--next` (e opcionalmente `--blocker`, `--note`, `--repo`).
+2. Nunca encerrar com placeholders padrao: validar com `python scripts/handoff.py --check` (deve retornar codigo 0).
+3. Quando o diretorio atual nao for um repositorio Git, o script faz fallback automatico para `~/.gemini/config` para evitar `Branch Git: N/A`.
 
 ---
 
 ## 3. Script Auxiliar de Automacao
 
-O script `scripts/handoff.py` automatiza a geracao e leitura do handoff:
+O script `scripts/handoff.py` automatiza geracao, leitura e validacao do handoff:
 
 ```bash
-# Para gerar ou atualizar o handoff com base no git:
-python scripts/handoff.py --generate
+# Gerar handoff completo com dados reais da sessao:
+python scripts/handoff.py --generate --done "Resumo da entrega" --next "Proxima acao concreta"
 
-# Para ler rapidamente o resumo da sessao anterior:
+# Validar que nao restaram placeholders nem metadados N/A (obrigatorio no encerramento):
+python scripts/handoff.py --check
+
+# Ler rapidamente o resumo da sessao anterior:
 python scripts/handoff.py --read
 ```
