@@ -42,6 +42,12 @@ Ao ser acionado pelo usuario, o assistente deve:
    * Calcular o saldo disponivel de cada atividade ativa (`Horas Planejadas - Horas Gastas`).
    * Indicar ao usuario onde as horas pendentes podem ser alocadas sem estourar o orcamento da ordem.
 
+4. **Finalizar Atividade em uma OSI (`/cadastro-osi/:osi_id`):**
+   * Localizar a atividade do proprio usuario na tabela de execucao (`Finalizar Atividade` com checkbox habilitado e nao marcado).
+   * **Se houver horas reportadas:** definir `Data de Inicio da Atividade` como a **data do primeiro reporte de horas**, manter as `Horas Gastas` ja calculadas e finalizar.
+   * **Se nao houver horas reportadas (0h):** definir `Data de Inicio da Atividade` como a **data do dia em que esta finalizando**, preencher `Horas Gastas` com `0` e finalizar.
+   * Sempre validar `--dry-run` antes quando houver duvida sobre qual atividade encerrar.
+
 ---
 
 ## 3. Endpoints de Leitura e Escrita
@@ -54,6 +60,8 @@ Ao ser acionado pelo usuario, o assistente deve:
   * Formato: `multipart/form-data`
   * Campo `reported_date`: Timestamp em milissegundos referente a data do apontamento em UTC 06:00 (`new Date('YYYY-MM-DD').setUTCHours(6,0,0,0)`).
   * Campo `total_hours`: Quantidade de horas trabalhadas (float).
+* **Salvar Campo da Atividade:** `PATCH /save-act-info/:id` (`multipart/form-data`: `actStartDate`, `actSpentHours`, `actEndObs`).
+* **Finalizar Atividade:** `PATCH /finish-activity/:id` (`multipart/form-data`: `spentHours`, `start` em ms UTC 06:00, `endObs`).
 
 ---
 
@@ -79,4 +87,10 @@ python scripts/osis_tracker.py --report --act 93310 --hours 8.5
 
 # Lancar horas com data retroativa:
 python scripts/osis_tracker.py --report --act 93310 --hours 8.5 --date 2026-11-16
+
+# Simular finalizacao de atividade (verifica data de inicio e horas sem alterar o servidor):
+python scripts/osis_tracker.py --finish --act 94735 --dry-run
+
+# Finalizar atividade (preenche inicio automatico, 0h se zerada, e marca como concluida):
+python scripts/osis_tracker.py --finish --act 94735 [--obs "Observacao opcional"]
 ```

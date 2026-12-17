@@ -6,7 +6,7 @@ import argparse
 import urllib.request
 import urllib.parse
 import http.cookiejar
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 
 try:
     from rich.console import Console
@@ -162,6 +162,92 @@ class OsisClient:
             except Exception:
                 pass
         return []
+
+    def _multipart_request(self, path, fields, method="POST"):
+        url = f"{self.base_url}{path}"
+        boundary = "----GuriFormBoundary7MA4YWxkTrZu0gW"
+        body_parts = []
+        for name, value in fields.items():
+            body_parts.append(
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="{name}"\r\n\r\n'
+                f"{value}\r\n"
+            )
+        body_parts.append(f"--{boundary}--\r\n")
+        body = "".join(body_parts).encode("utf-8")
+        req = urllib.request.Request(url, data=body, method=method)
+        req.add_header("Content-Type", f"multipart/form-data; boundary={boundary}")
+        return self.opener.open(req, timeout=10)
+
+    def _date_to_utc6_ms(self, date_str):
+        dt = datetime.strptime(date_str, "%Y-%m-%d")
+        return int(datetime(dt.year, dt.month, dt.day, 6, 0, 0, tzinfo=timezone.utc).timestamp() * 1000)
+
+    def finish_activity(self, act_id, start_date=None, obs="", dry_run=False):
+        """Finaliza uma atividade do usuario na tabela da OSI (/cadastro-osi/<osi_id>)."""
+        if not self.authenticated:
+            self.login()
+
+        act = self.get_activity_details(act_id)
+        if not act or not act.get("osi_id"):
+            return False, f"Atividade {act_id} nao encontrada ou sem OSI vinculada."
+
+        # Verifica na tabela da OSI se a atividade pertence ao usuario e ainda esta aberta
+        osi_url = f"{self.base_url}/cadastro-osi/{act['osi_id']}"
+        with self.opener.open(osi_url, timeout=10) as resp:
+            osi_html = resp.read().decode("utf-8", errors="ignore")
+        chk_m = re.search(rf'<input[^>]*\bid="{re.escape(str(act_id))}"[^>]*>', osi_html, re.I)
+        if not chk_m:
+            return False, f"Checkbox da atividade {act_id} nao encontrado em /cadastro-osi/{act['osi_id']}."
+        chk_tag = chk_m.group(0).lower()
+        if "checked" in chk_tag:
+            return False, f"Atividade {act_id} ({act['name']}) ja esta finalizada."
+        if "disabled" in chk_tag:
+            return False, f"Atividade {act_id} ({act['name']}) esta bloqueada para edicao (nao pertence ao usuario ou ja encerrada)."
+
+        valid_dates = [
+            l["data"] for l in act.get("daily_logs", [])
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", l.get("data", "")) and l.get("horas", 0) > 0
+        ]
+        spent = float(act.get("spent") or 0.0)
+        if spent > 0 or valid_dates:
+            resolved_hours = int(spent) if spent.is_integer() else spent
+            resolved_start = start_date or (min(valid_dates) if valid_dates else date.today().strftime("%Y-%m-%d"))
+            mode = "com horas reportadas (inicio = primeiro reporte)"
+        else:
+            resolved_hours = 0
+            resolved_start = start_date or date.today().strftime("%Y-%m-%d")
+            mode = "sem horas reportadas (inicio = hoje, horas = 0)"
+
+        ts_ms = self._date_to_utc6_ms(resolved_start)
+        summary = (
+            f"Atividade {act_id} ({act['name']} | OSI {act['osi_id']}) | {mode} | "
+            f"inicio={resolved_start}, horas={resolved_hours}, obs='{obs}'"
+        )
+        if dry_run:
+            return True, f"[DRY-RUN] Pronto para finalizar: {summary}"
+
+        try:
+            # 1. Salva campos na tabela da OSI (mesmo fluxo do saveField no navegador)
+            with self._multipart_request(f"/save-act-info/{act_id}", {"actStartDate": ts_ms}, method="PATCH"):
+                pass
+            if resolved_hours == 0:
+                with self._multipart_request(f"/save-act-info/{act_id}", {"actSpentHours": "0"}, method="PATCH"):
+                    pass
+            if obs:
+                with self._multipart_request(f"/save-act-info/{act_id}", {"actEndObs": obs}, method="PATCH"):
+                    pass
+
+            # 2. Finaliza a atividade (mesmo fluxo do finishActivity no navegador)
+            with self._multipart_request(
+                f"/finish-activity/{act_id}",
+                {"spentHours": str(resolved_hours), "start": str(ts_ms), "endObs": obs},
+                method="PATCH",
+            ) as resp:
+                resp.read()
+            return True, f"Sucesso ao finalizar: {summary}"
+        except Exception as e:
+            return False, f"Falha ao finalizar atividade {act_id}: {e}"
 
     def report_hours(self, act_id, hours, date_str=None):
         if not self.authenticated:
@@ -522,9 +608,12 @@ def main():
     parser.add_argument("--tui", action="store_true", help="Abre a interface interativa TUI (Textual)")
     parser.add_argument("--weekly", action="store_true", help="Exibe o historico semanal do dashboard")
     parser.add_argument("--report", action="store_true", help="Reporta horas em uma atividade")
+    parser.add_argument("--finish", action="store_true", help="Finaliza uma atividade do usuario na pagina da OSI")
     parser.add_argument("--act", help="ID da atividade (ex: 93310)")
     parser.add_argument("--hours", type=float, help="Quantidade de horas trabalhadas (ex: 8.5)")
-    parser.add_argument("--date", help="Data do apontamento no formato YYYY-MM-DD (padrao: hoje)")
+    parser.add_argument("--date", help="Data do apontamento ou inicio no formato YYYY-MM-DD (padrao: hoje ou 1o reporte)")
+    parser.add_argument("--obs", default="", help="Observacao de execucao ao finalizar atividade")
+    parser.add_argument("--dry-run", action="store_true", help="Simula a finalizacao sem enviar PATCH ao servidor")
     args = parser.parse_args()
 
     env = load_env()
@@ -560,6 +649,16 @@ def main():
             print(f"{GREEN}{BOLD}{msg}{RESET}")
         else:
             print(f"{RED}{BOLD}{msg}{RESET}")
+    elif args.finish:
+        if not args.act:
+            print(f"{RED}Erro: Para finalizar e necessario informar --act <ID>{RESET}")
+            sys.exit(1)
+        ok, msg = client.finish_activity(args.act, start_date=args.date, obs=args.obs, dry_run=args.dry_run)
+        if ok:
+            print(f"{GREEN}{BOLD}{msg}{RESET}")
+        else:
+            print(f"{RED}{BOLD}{msg}{RESET}")
+            sys.exit(1)
     elif args.weekly:
         w_list = client.get_weekly_summary()
         if HAS_RICH:
