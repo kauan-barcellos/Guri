@@ -4,24 +4,26 @@
 #   & "$HOME\.gemini\config\skills\guri-core\scripts\setup.ps1"
 # =====================================================================
 
+$prevErrorAction = $ErrorActionPreference
 $ErrorActionPreference = "Stop"
 
-Write-Host "`n=======================================================" -ForegroundColor Cyan
-Write-Host "         INSTALACAO DO GURI - A MENTE QUE PENSA        " -ForegroundColor Cyan
-Write-Host "=======================================================`n" -ForegroundColor Cyan
+try {
+    Write-Host "`n=======================================================" -ForegroundColor Cyan
+    Write-Host "         INSTALACAO DO GURI - A MENTE QUE PENSA        " -ForegroundColor Cyan
+    Write-Host "=======================================================`n" -ForegroundColor Cyan
 
-# 1. Localizacao do perfil do PowerShell
-$profileDir = Split-Path -Parent $PROFILE
-if (-not (Test-Path $profileDir)) {
-    New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
-}
-if (-not (Test-Path $PROFILE)) {
-    New-Item -ItemType File -Path $PROFILE -Force | Out-Null
-}
+    # 1. Localizacao do perfil do PowerShell
+    $targetProfile = if ($PROFILE) { $PROFILE } else { Join-Path $HOME "Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" }
+    $profileDir = Split-Path -Parent $targetProfile
+    if (-not (Test-Path $profileDir)) {
+        New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
+    }
+    if (-not (Test-Path $targetProfile)) {
+        New-Item -ItemType File -Path $targetProfile -Force | Out-Null
+    }
 
-# 2. Definicao das funcoes de inicializacao e sincronizacao
-$blocoGuri = @'
-
+    # 2. Definicao das funcoes de inicializacao e sincronizacao
+    $blocoGuri = @'
 # =====================================================================
 # GURI - Assistente de Engenharia, Codigo e Produtividade
 # =====================================================================
@@ -46,7 +48,8 @@ function guri {
 
             if ($commitsAtras -and [int]$commitsAtras -gt 0) {
                 Write-Host "`n[*] Kauan, foram encontradas $commitsAtras atualizacao(oes) no GitHub:" -ForegroundColor Yellow
-                $logs = git -C "$configPath" log --oneline -n [math]::Min([int]$commitsAtras, 5) HEAD..origin/main
+                $limit = [math]::Min([int]$commitsAtras, 5)
+                $logs = git -C "$configPath" log --oneline -n $limit HEAD..origin/main
                 foreach ($l in $logs) {
                     Write-Host "    -> $l" -ForegroundColor Cyan
                 }
@@ -72,7 +75,7 @@ function guri {
 function guri-salvar {
     <#
     .SYNOPSIS
-        Salva todos os aprendizados e audita se o repositorio remoto esta 100% atualizado.
+        Valida o repositorio, salva aprendizados e audita sincronia com o GitHub.
     .EXAMPLE
         guri-salvar
         guri-salvar "adicionado modulo de calibracao"
@@ -85,6 +88,16 @@ function guri-salvar {
     if (-not (Test-Path "$configPath\.git")) {
         Write-Host "`n[!] Repositorio Git nao encontrado em $configPath" -ForegroundColor Red
         return
+    }
+
+    # 0. Gate obrigatorio de integridade antes de commitar ou subir
+    $validator = "$configPath\skills\guri-core\scripts\validate_repo.py"
+    if (Test-Path $validator) {
+        python "$validator"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "`n[X] Validacao falhou (validate_repo.py). Corrija antes de sincronizar." -ForegroundColor Red
+            return
+        }
     }
 
     Write-Host "`n[*] Kauan, iniciando auditoria e sincronizacao com o GitHub..." -ForegroundColor Yellow
@@ -124,30 +137,51 @@ function guri-salvar {
 }
 '@
 
-# 3. Atualizar o profile sem duplicar
-$conteudoPerfil = Get-Content $PROFILE -Raw -ErrorAction SilentlyContinue
-if ($null -eq $conteudoPerfil -or $conteudoPerfil -notmatch "function guri\s*\{") {
-    Add-Content -Path $PROFILE -Value $blocoGuri
-    Write-Host "[+] Funcoes 'guri' e 'guri-salvar' adicionadas ao perfil do PowerShell!" -ForegroundColor Green
-} else {
-    # Substitui bloco existente caso ja tenha sido instalado
-    Write-Host "[*] Atualizando funcoes do Guri no seu perfil do PowerShell..." -ForegroundColor Yellow
-    # Remove qualquer versao antiga do bloco
-    $padrao = "(?s)# ===+\s*# GURI - Assistente.*?function guri-salvar\s*\{.*?\n\}"
-    if ($conteudoPerfil -match $padrao) {
-        $escapedBloco = $blocoGuri.Trim().Replace('$', '$$')
-        $conteudoPerfil = $conteudoPerfil -replace $padrao, $escapedBloco
-        Set-Content -Path $PROFILE -Value $conteudoPerfil -Force
-    } else {
-        Add-Content -Path $PROFILE -Value $blocoGuri
-    }
-    Write-Host "[+] Perfil atualizado com sucesso!" -ForegroundColor Green
-}
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $conteudoPerfil = [System.IO.File]::ReadAllText($targetProfile, $utf8NoBom)
 
-Write-Host "`n-------------------------------------------------------" -ForegroundColor Cyan
-Write-Host "Configuracao concluida com sucesso!" -ForegroundColor Green
-Write-Host "Como usar:" -ForegroundColor White
-Write-Host "  1. Digite 'guri' para iniciar qualquer sessao com auto-sync" -ForegroundColor Cyan
-Write-Host "  2. Digite 'guri -c <id>' para reconectar a uma sessao" -ForegroundColor Cyan
-Write-Host "  3. Digite 'guri-salvar' se quiser forcar o salvamento no GitHub" -ForegroundColor Cyan
-Write-Host "-------------------------------------------------------`n" -ForegroundColor Cyan
+    # 3. Atualizar o profile sem duplicar (preservando UTF-8 sem BOM)
+    if ([string]::IsNullOrWhiteSpace($conteudoPerfil) -or $conteudoPerfil -notmatch "function guri\s*\{") {
+        $novoConteudo = if ([string]::IsNullOrEmpty($conteudoPerfil)) { $blocoGuri + "`n" } else { $conteudoPerfil.TrimEnd() + "`n`n" + $blocoGuri + "`n" }
+        [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
+        Write-Host "[+] Funcoes 'guri' e 'guri-salvar' adicionadas ao perfil do PowerShell!" -ForegroundColor Green
+    } else {
+        Write-Host "[*] Atualizando funcoes do Guri no seu perfil do PowerShell..." -ForegroundColor Yellow
+        $padrao = "(?s)# ===+\r?\n# GURI - Assistente.*?function guri-salvar\s*\{.*?\r?\n\}"
+        if ($conteudoPerfil -match $padrao) {
+            $escapedBloco = $blocoGuri.Trim().Replace('$', '$$')
+            $novoConteudo = $conteudoPerfil -replace $padrao, $escapedBloco
+            [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
+            Write-Host "[+] Perfil atualizado com sucesso!" -ForegroundColor Green
+        } else {
+            Write-Host "[!] Funcao 'guri' customizada detectada no perfil; mantida sem duplicar." -ForegroundColor Yellow
+        }
+    }
+
+    # 4. Integracao da Stack de Terminal do Guri (Starship, Zoxide, fzf, atalhos guri-*)
+    $blocoTerminal = @'
+# Integracao da Stack de Terminal do Guri (Starship, Zoxide, fzf, fd, bat, eza, glow, lazygit, atalhos guri-*)
+$_guriTerminal = Join-Path $HOME ".gemini\config\skills\guri-core\terminal\guri_terminal.ps1"
+if (Test-Path $_guriTerminal) {
+    . $_guriTerminal
+}
+'@
+    $conteudoPerfilAtual = [System.IO.File]::ReadAllText($targetProfile, $utf8NoBom)
+    if ($conteudoPerfilAtual -notmatch "guri_terminal\.ps1") {
+        $novoConteudo = $conteudoPerfilAtual.TrimEnd() + "`n`n" + $blocoTerminal + "`n"
+        [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
+        Write-Host "[+] Modulo guri_terminal.ps1 integrado ao perfil do PowerShell!" -ForegroundColor Green
+    } else {
+        Write-Host "[+] Modulo guri_terminal.ps1 ja integrado ao perfil." -ForegroundColor Green
+    }
+
+    Write-Host "`n-------------------------------------------------------" -ForegroundColor Cyan
+    Write-Host "Configuracao concluida com sucesso!" -ForegroundColor Green
+    Write-Host "Como usar:" -ForegroundColor White
+    Write-Host "  1. Digite 'guri' para iniciar qualquer sessao com auto-sync" -ForegroundColor Cyan
+    Write-Host "  2. Digite 'guri -c <id>' para reconectar a uma sessao" -ForegroundColor Cyan
+    Write-Host "  3. Digite 'guri-salvar' se quiser forcar o salvamento no GitHub" -ForegroundColor Cyan
+    Write-Host "-------------------------------------------------------`n" -ForegroundColor Cyan
+} finally {
+    $ErrorActionPreference = $prevErrorAction
+}

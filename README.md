@@ -163,13 +163,15 @@ irm https://raw.githubusercontent.com/kauan-barcellos/Guri/main/instalar_guri.ps
 ```
 
 <details>
-<summary><strong>O que o instalador automatiza (6 etapas)</strong></summary>
+<summary><strong>O que o instalador automatiza (8 etapas)</strong></summary>
 
-1. **Validação de ambiente:** checa instalações ativas de Git e Python (sugerindo comandos via `winget` se faltar algo).
-2. **Cérebro central:** conecta `$HOME\.gemini\config` ao repositório remoto, sincronizando todo o catálogo em segundo plano.
-3. **Identidade local:** mantém o nome único do dispositivo em `config.json` e protege o arquivo contra conflitos em sincronizações futuras.
-4. **Comandos globais:** instala os wrappers `guri` e `opt` no PATH e injeta as funções de terminal no `$PROFILE`.
-5. **Bancada 3D e FreeCAD MCP:** detecta o FreeCAD, adiciona ao PATH, instala o addon `FreeCADMCP`, ativa o auto-start do servidor RPC (porta `9875`) e registra o servidor no `mcp_config.json` para modelagem ao vivo passo a passo.
-6. **Verificação imediata:** executa o banner do Guri e valida os componentes.
+1. **Dependências essenciais:** valida Git, Python funcional (sem cair no stub da Microsoft Store) e instala automaticamente o Antigravity CLI (`agy`) se ainda não estiver presente.
+2. **Cérebro central e Git:** registra `safe.directory` no Git global (evitando `dubious ownership`), conecta `$HOME\.gemini\config` à branch `main`, ativa `core.hooksPath` e protege o hostname local em `config.json`.
+3. **Comandos globais:** instala os wrappers `guri` e `opt` no PATH do usuário.
+4. **Perfil do PowerShell:** injeta as funções `guri` e `guri-salvar` e integra `guri_terminal.ps1` (Starship, Zoxide, fzf e atalhos `guri-*`) no `$PROFILE`.
+5. **Stack Python, CLI moderna e Delta:** instala/atualiza bibliotecas TUI (`rich`, `textual`, `plotext`, `pyyaml`, `requests`, `dotenv`), as 13 ferramentas CLI via WinGet (`rg`, `fd`, `bat`, `eza`, `glow`, `gum`, `delta`, `gh`, `lazygit`, `starship`, `zoxide`, `fzf`, `uv`) e configura o `delta` como pager global do Git.
+6. **Bancada 3D e FreeCAD MCP:** detecta o FreeCAD, adiciona ao PATH, instala o addon `FreeCADMCP`, ativa o auto-start do servidor RPC (porta `9875`) e registra o servidor no `mcp_config.json` com `uvx` dinâmico.
+7. **Segundo Cérebro local:** inicializa `$HOME\Segundo_Cerebro` (ou `$env:SEGUNDO_CEREBRO_DIR`) com as 8 pastas padrão e arquivos-semente de `CLAUDE.md` e `Memoria/` sem sobrescrever notas existentes.
+8. **Validação imediata:** executa o banner oficial e roda `validate_repo.py` para confirmar integridade do repositório.
 
 </details>
