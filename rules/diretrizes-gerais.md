@@ -21,7 +21,8 @@ O índice completo e atualizado das especificações modulares fica em [rules/RE
 * **Gráficos e Relatórios:** gráficos de ensaio em **DPI 300** (`data-quicklook`), relatórios de 1 página via `executive-summary` e manuais objetivos via `tech-doc-writer`.
 * **Engenharia de Hardware (KiCad 10 + JLCPCB):**
   - Priorizar módulos COTS em placas-mãe (*carrier boards*) e evitar circuitos discretos desnecessários.
-  - Ergonomia: bornes para fora, furos M3 nos 4 cantos, serigrafia legível e Test Points acessíveis.
+  - Ergonomia: bornes para fora, furos M2/M3 nos 4 cantos (vinculados no esquemático), serigrafia legível e Test Points acessíveis.
+  - Padrão de projeto e esquemático: blocos numerados em quadros azuis com sub-blocos tracejados, notas técnicas em caixa amarela e nomenclatura 100% pt-BR simples e informativa (detalhes em `skills/kicad10-hardware-design/` e `skills/kicad10-pcb-designer/`).
   - Segregação física: isolamento espacial entre potência (alimentação, relés, motores) e sinais lógicos (MCU, I2C, SPI, UART).
   - DFM JLCPCB: trilha mínima 0.15 mm, folga 0.15 a 0.20 mm, via padrão 0.30/0.60 mm e via de potência 0.40/0.80 mm.
   - Gerador de novo projeto em `C:\Projetos_PCB\novo_projeto.bat` (template em `C:\Projetos_PCB\Template_Projeto_PCB`).

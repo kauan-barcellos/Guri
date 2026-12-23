@@ -35,6 +35,26 @@ Em qualquer circuito desenhado pelo Guri, estas 3 regras têm prioridade máxima
 
 ---
 
+## 📐 Padrão de Esquemático, Nomenclatura e Projetos THT (Base: Receptor_FM v1.1)
+
+* **Esquemático modular por blocos:**
+  * Quadros sólidos azuis numerados (um por função, ex.: `1. ALIMENTAÇÃO E DESACOPLAMENTO`, `2. ...`), com sub-blocos tracejados internos quando ajudar a leitura.
+  * Fios ortogonais verdes dentro de cada bloco, `power:VCC`/`power:GND` (+ `PWR_FLAG`), e `global_label` apenas nas fronteiras entre blocos.
+  * Quadro dedicado `FIXAÇÃO M2/M3` no esquemático contendo `Mechanical:MountingHole` (`MH1..MH4`) vinculados aos footprints `MountingHole:MountingHole_2.2mm_M2` ou `3.2mm_M3` (zera avisos de paridade `extra_footprint` e `lib_footprint_issues`).
+  * Caixa amarela de **NOTAS TÉCNICAS** resumindo alertas críticos (pinagens ambíguas, bobinas, substituições comerciais e tensão de alimentação).
+* **Nomenclatura 100% pt-BR simples e informativa:**
+  * Redes, valores de conectores/bobinas/trimmers, títulos de blocos, notas e serigrafia da PCB em pt-BR curto e legível (ex.: `BAT_ENTR`, `BAT_PROT`, `ANTENA`, `LIGA`, `SOM`, `1:GND 2:CUR 3:ENT`, `SEM COBRE`).
+  * Manter sem tradução apenas códigos/siglas universais (`GND`, `VCC`, `BF494`, `BC548`, `BC327`, `1N5819`, `C E B`).
+* **Boas práticas para projetos 100% THT / mercado nacional:**
+  * Indicar equivalentes comerciais BR no `SPEC.md` (ex.: potenciômetro `50 kΩ` para `47 kΩ`, `MLCC THT P2.50mm` vs disco cerâmico `P5.0mm`, `C0G/NP0` em nós de RF).
+  * Prever proteção contra inversão de polaridade em entradas de bateria (ex.: Schottky `1N5819` em série, queda ~0,25 V) e folga térmica nos transistores de saída (ex.: `BC327` 800 mA no lugar de `BC558` 100 mA para falante de 4 Ω).
+  * Conferir pinagens TO-92 com variação de fabricante (`BF494`: Fairchild/BR `C-E-B` vs Philips/NXP `B-E-C`) e gravar a pinagem na serigrafia.
+* **Cuidados de RF e serigrafia em placas compactas:**
+  * Recorte sem cobre em `B.Cu` sob bobinas com núcleo de ar e trilhas de alimentação roteadas **fora** da projeção interna da bobina.
+  * Em conectores verticais, alinhar `+` e `-` na vertical ao lado dos respectivos pinos; em footprints customizados, abrir `F.SilkS` na região dos pads para zerar `silk_over_copper`.
+
+---
+
 ## 📏 Tabela DFM JLCPCB (2 Camadas / 1 oz / 1.6 mm)
 
 Configurações numéricas recomendadas para o KiCad 10:

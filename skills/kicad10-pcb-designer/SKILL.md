@@ -17,9 +17,13 @@ Use as skills irmãs sob demanda para não duplicar regras:
 
 ## 1. Eficiência no KiCad MCP
 1. Consulte o schema da ferramenta em caso de dúvida antes de chamar; abra o projeto com `open_project(filename: "<projeto>/<nome>.kicad_pro")` e salve com `save_board(force: true)`.
-2. Prefira chamadas em lote (`batch_add_components`, `batch_add_and_connect`) para reduzir turnos.
-3. Rode `run_erc` após mexer no esquemático e `run_drc` após mexer em trilhas ou planos.
-4. Desacoplamento: capacitor de 100 nF a menos de 2.0 mm de cada VDD/VCC, em topologia *flow-through*.
+2. **SWIG vs IPC (regra prática KiCad 10):** com os editores fechados (`swig`), rode `set_design_rules`, `create_netclass`, `sync_schematic_to_board`, `autoroute`, `add_schematic_text`, `batch_set_schematic_property_positions`, `refill_zones` e `save_board`. Não rode `sync_schematic_to_board` com o Editor de PCB aberto sem reverter/reabrir depois.
+3. **Contorno da placa:** use `replace_board_outline` (ex.: `rounded_rectangle`) em vez de chamar `set_board_size` várias vezes, pois `set_board_size` acumula retângulos sobrepostos em `Edge.Cuts` e gera `invalid_outline`.
+4. **Netclasses e paridade de nomes:** labels locais recebem prefixo `/` na netlist enquanto `global_label` e símbolos `power:*` não recebem; após `sync`, `autoroute` ou renomeio de redes, reconfira e persista as netclasses no `.kicad_pro`. Ao trocar símbolos com `replace_schematic_component`, revalide rotação e `mirror`.
+5. Prefira chamadas em lote (`batch_add_components`, `batch_add_and_connect`, `batch_move_components`, `batch_set_schematic_property_positions`) para reduzir turnos.
+6. Rode `run_erc` após mexer no esquemático e `run_drc(refillZones: true, schematicParity: true)` após mexer na placa; execute `refill_zones` + `save_board(force: true)` **antes** de exportar SVGs ou Gerbers.
+7. Desacoplamento: capacitor de 100 nF a menos de 2.0 mm de cada VDD/VCC, em topologia *flow-through*.
+8. Meta de entrega: `0` erros no ERC e `0` erros, `0` desconectados e `0` avisos cosméticos (`silk_overlap`, `silk_over_copper`, `track_dangling`, `net_conflict`, `extra_footprint`) no DRC.
 
 ## 2. Roteamento e FreeRouting
 1. **Manual primeiro:** trilhas de alimentação grossas (0.5 mm a 1.0 mm), diodos TVS na entrada do conector, cristal com *guard ring* e pares diferenciais (USB/RS485).
