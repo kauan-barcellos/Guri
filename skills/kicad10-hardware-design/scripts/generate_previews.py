@@ -22,8 +22,8 @@ def find_kicad_cli():
     if cmd:
         return cmd
     candidates = [
-        r"C:\Users\kauam.barcellos\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe",
         r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe",
+        os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "KiCad", "10.0", "bin", "kicad-cli.exe"),
         r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe",
         r"C:\Program Files\KiCad\8.0\bin\kicad-cli.exe",
     ]

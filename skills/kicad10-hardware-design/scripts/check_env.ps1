@@ -10,13 +10,17 @@ Write-Host "================================================================" -F
 $allOk = $true
 
 # 1. KiCad CLI
-$kicadCli = "C:\Users\kauam.barcellos\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
-if (-not (Test-Path $kicadCli)) {
+$kicadCandidates = @(
+    "C:\Program Files\KiCad\10.0\bin\kicad-cli.exe",
+    (Join-Path $env:LOCALAPPDATA "Programs\KiCad\10.0\bin\kicad-cli.exe")
+)
+$kicadCli = $kicadCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $kicadCli) {
     $cmd = Get-Command kicad-cli -ErrorAction SilentlyContinue
     if ($cmd) { $kicadCli = $cmd.Source }
 }
 
-if (Test-Path $kicadCli) {
+if ($kicadCli -and (Test-Path $kicadCli)) {
     $ver = & $kicadCli --version 2>&1
     Write-Host "[OK] KiCad CLI: $ver" -ForegroundColor Green
 } else {
@@ -35,9 +39,9 @@ if (Test-Path $venvPy) {
 }
 
 # 3. Banco de Dados SQLite da JLCPCB
-$dbPath = "C:\Users\kauam.barcellos\.kicad-mcp\data\jlcpcb_parts.db"
+$dbPath = Join-Path $env:USERPROFILE ".kicad-mcp\data\jlcpcb_parts.db"
 if (-not (Test-Path $dbPath)) {
-    $dbPath = "C:\Users\kauam.barcellos\.kicad-mcp\jlcpcb_parts.db"
+    $dbPath = Join-Path $env:USERPROFILE ".kicad-mcp\jlcpcb_parts.db"
 }
 if (Test-Path $dbPath) {
     $dbSizeMB = [math]::Round((Get-Item $dbPath).Length / 1MB, 2)
@@ -47,8 +51,8 @@ if (Test-Path $dbPath) {
     $allOk = $false
 }
 
-# 4. Java 25 & FreeRouting JAR
-$freeroutingJar = "C:\Users\kauam.barcellos\.kicad-mcp\freerouting.jar"
+# 4. Java & FreeRouting JAR
+$freeroutingJar = Join-Path $env:USERPROFILE ".kicad-mcp\freerouting.jar"
 if (Test-Path $freeroutingJar) {
     Write-Host "[OK] FreeRouting JAR: Presente ($freeroutingJar)" -ForegroundColor Green
 } else {
