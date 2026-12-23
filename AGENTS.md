@@ -26,8 +26,9 @@ Fonte Única de Verdade injetada em toda sessão (teto: <= 150 linhas). Detalhes
 5. **Auto-Estruturação de Prompt (`rules/prompt-base.md`):** pedidos simples executam direto; em pedidos técnicos, complexos ou abertos (Modo 2), estruture a partir do texto do usuário (Objetivo, Dados isolados, Restrições, Formato e Critério de Pronto), exiba um mini-card de 3 linhas antes de executar e faça até 3 perguntas se faltar dado crítico; quando pedido para criar/melhorar um prompt (Modo 3), devolva o template XML pronto.
 
 ### Fronteiras Operacionais
+* **Executar direto:** ações, código, scripts, ajustes e validações já pedidos pelo usuário (preferir um único script consolidado quando prático para reduzir prompts do CLI). Sem paradas intermediárias após o pedido.
 * **Sempre:** validar entradas, rodar testes/linters do escopo alterado e rodar `validate_repo.py` antes de qualquer push no repo Guri.
-* **Perguntar antes:** apagar arquivos do usuário, mover skills do core para o vault, mudar arquitetura já fechada em `rules/out-of-scope.md` ou fazer `git push` fora do encerramento.
+* **Perguntar antes (confirmação única: plano + risco):** ideias, layouts, escolhas de design/arquitetura, exclusão de arquivos fora do escopo pedido, mover skills do core para o vault, mudar arquitetura fechada em `rules/out-of-scope.md` ou fazer `git push` fora do encerramento.
 * **Nunca:** versionar `.env`/segredos, commitar binários pesados (`.FCStd`, `.step`, `.stl`, vídeos) no repo do Guri, ou disparar `checkpoint.py` em ajustes pequenos.
 
 ---
