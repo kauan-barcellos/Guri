@@ -33,5 +33,5 @@ Antes de atribuir um pino do MCU a qualquer componente, execute a lista de verif
 ## 2. Registro no Projeto e Exportação de Firmware
 
 Após validar a pinagem:
-1. Atualizar a Seção 4 de [PROJECT_MEMORY.md](file:///C:/Projetos_PCB/Novo_Projeto/PROJECT_MEMORY.md#L37-L40) com a tabela de pinos e funções.
+1. Atualizar a tabela de pinos e funções em `<projeto>/PROJECT_MEMORY.md` (seguindo `agent-memory`).
 2. Gerar opcionalmente o arquivo de constantes `pinout.h` para que a equipe de firmware utilize as mesmas definições do hardware sem divergências.

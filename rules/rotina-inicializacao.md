@@ -6,7 +6,7 @@ Esta rotina roda automaticamente no terminal sempre que o assistente e iniciado 
 
 ## Ponto de Entrada
 * **Script unificado:** `skills/guri-core/scripts/boot.py`
-* **Launchers:** `skills/guri-core/scripts/guri.bat`, `skills/guri-core/scripts/guri.ps1` e copia ativa em `%USERPROFILE%\Guri\guri.bat`
+* **Launchers:** `skills/guri-core/scripts/guri.bat`, `skills/guri-core/scripts/guri.ps1` e copia ativa em `%USERPROFILE%\bin\guri.cmd`
 
 ---
 

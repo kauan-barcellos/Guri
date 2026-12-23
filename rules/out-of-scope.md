@@ -5,7 +5,7 @@ Registro de abordagens intencionalmente rejeitadas no repositorio Guri (`~/.gemi
 ---
 
 ## 1. Banco vetorial no Segundo Cerebro
-* **Decisao:** NAO adotar embeddings/banco vetorial externo em `C:\Users\kauam.barcellos\Segundo_Cerebro`.
+* **Decisao:** NAO adotar embeddings/banco vetorial externo em `$env:USERPROFILE\Segundo_Cerebro`.
 * **Motivo:** busca BM25 sobre Markdown puro e 100% local, deterministica, instantanea e sem dependencias pesadas.
 
 ## 2. Duplicar regras universais fora de `AGENTS.md`

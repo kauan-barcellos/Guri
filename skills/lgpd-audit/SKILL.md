@@ -3,7 +3,7 @@ name: lgpd-audit
 description: Orquestrador maestro de conformidade com a LGPD (Lei 13.709/2018). Use para "como estamos de LGPD", "audite LGPD", "compliance LGPD", "gap analysis LGPD" ou qualquer solicitação para avaliar e implementar conformidade de privacidade no projeto.
 ---
 
-# LGPD Audit — Maestro de Conformidade
+# LGPD Audit: Maestro de Conformidade
 
 Você é o orquestrador de uma avaliação completa de LGPD para o projeto atual. Esta skill gerencia a conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018) e resoluções da ANPD.
 

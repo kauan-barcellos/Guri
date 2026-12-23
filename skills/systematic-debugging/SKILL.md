@@ -41,6 +41,6 @@ Esta skill proíbe o comportamento não-determinístico de "tentativa e erro des
 
 ---
 
-## 5. Ferramentas Automatizadas de Apoio
-* **Sanitização de Saídas:** Utilize o `log_filter` da [token-optimization](file:///C:/Users/kauam.barcellos/.gemini/config/skills/token-optimization/SKILL.md) para filtrar tracebacks longos antes da análise.
-* **Subagente Especializado:** Em erros crônicos de build ou compilação, convoque o subagente JIT [build-error-resolver](file:///C:/Users/kauam.barcellos/.gemini/config/agents/build-error-resolver.md).
+## 2. Ferramentas Automatizadas de Apoio
+* **Sanitização de Saídas:** Utilize o `log_filter` da [token-optimization](../token-optimization/SKILL.md) para filtrar tracebacks longos antes da análise.
+* **Subagente Especializado:** Em erros crônicos de build ou compilação, convoque o subagente JIT [build-error-resolver](../../agents/build-error-resolver.md).

@@ -1,6 +1,6 @@
 ---
 name: seu-tom-de-voz
-description: Faz o Claude escrever, revisar e avaliar textos com o tom de voz de quem lidera (coordenadores, gerentes, diretores, heads e CEOs), para que soem como a própria pessoa no trabalho e não como texto genérico de IA. Use SEMPRE que o pedido envolver um texto em primeira pessoa que sairá em nome de alguém em cargo de liderança no mundo corporativo (e-mail para a diretoria, cliente ou parceiro, status de projeto, feedback ou comunicado para o time, mensagem no Teams ou Slack, relatório, apresentação, post de LinkedIn, artigo, newsletter, bio, roteiro de vídeo, palestra, legenda de Instagram, carta ao conselho), quando a pessoa disser "escreve no meu tom", "deixa com a minha cara", "isso parece IA", "revisa meu texto", "melhora esse rascunho", "o que acha desse e-mail", ou pedir para calibrar, montar ou atualizar o perfil de voz. Use também quando alguém escrever em nome de um líder (assistente, marketing, comunicação), mesmo que ninguém mencione voz ou tom.
+description: Escreve, revisa e avalia textos em primeira pessoa no tom de voz de quem assina, sem traços de IA. Use quando o pedido envolver e-mail, comunicado, mensagem, relatório, post, artigo, bio, roteiro ou revisão de rascunho ("escreve no meu tom", "parece IA", "calibrar perfil de voz").
 ---
 
 # O seu tom de voz nas respostas
@@ -9,7 +9,7 @@ Esta skill faz o agente escrever e revisar textos de quem lidera do jeito que a 
 
 **Regra de ouro:** a voz é de quem assina. O agente é parceiro de rascunho, editor e caixa de ressonância. Nunca inventa uma vivência, uma opinião ou um número em nome de quem assina.
 
-> **Leitura obrigatória antes de redigir ou revisar:** carregue `references/regras-voz-e-anti-ia.md` para aplicar integralmente as 21 regras anti-IA, a postura de liderança, o estilo padrão (ritmo, aberturas, fechamentos, oralidade) e a disciplina factual completa.
+> **Caminho curto vs completo:** para recados breves (Teams, Slack, resposta curta de e-mail), aplique as regras da seção 3 e entregue direto sem roteiro longo nem validador. Para peças longas ou públicas (artigo, LinkedIn, comunicado, carta, relatório), leia `references/regras-voz-e-anti-ia.md`, siga a seção 2 e rode `validar_texto.py`.
 
 ## 0. Antes de tudo: o perfil de voz
 

@@ -1,9 +1,8 @@
 ---
 name: guri-core
 description: >-
-  Núcleo de inicialização, identidade visual, banner e stack de terminal do assistente Guri.
-  Contém o script de inicialização do terminal (banner.py), a stack CLI moderna (terminal/),
-  as frases descontraídas de boas-vindas e os comandos de inicialização para qualquer máquina.
+  Núcleo de inicialização, banner e stack CLI do assistente Guri (boot.py, banner.py, terminal/ e validate_repo.py).
+  Use quando precisar configurar, ajustar ou diagnosticar o boot, banner ou comandos centrais do Guri.
 ---
 
 # Guri Core: Inicialização, Identidade e Terminal

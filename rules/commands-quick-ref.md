@@ -54,14 +54,14 @@ python "$HOME\.gemini\config\skills\leitor-universal\scripts\reader.py" "<arquiv
 
 ## 4. Classificação de Acionamento de Skills
 
-### Automáticas (`Model-invoked`, disparam pela intenção sem precisar citar)
+### Automáticas (`Model-invoked`, alinhadas com `AGENTS.md`)
 * `ponytail` (toda escrita, refatoração ou revisão de código)
 * `skill-creator` (criar, editar ou calibrar qualquer skill)
 * `systematic-code-reviewer` (auditoria pré-commit)
 * `systematic-debugging` (erros de código, ERC, DRC ou ferramenta)
 * `evidence-backed-verification` (checagem empírica antes de declarar pronto)
-* `github-repo-manager` + `git-workflow` + `git-hygiene-and-secrets` (Git e GitHub)
-* `seu-tom-de-voz` + `humanizer` (textos corporativos e documentos)
+* `github-repo-manager` + `git-workflow` (inclui higiene pré-commit e bloqueio de segredos/KiCad)
+* `seu-tom-de-voz` (textos corporativos e documentos; `humanizer` apenas para inglês)
 
 ### Sob Demanda por Domínio (`User-invoked` ou contexto específico)
 * **Hardware / CAD:** `kicad10-pcb-designer`, `kicad10-hardware-design`, `kicad-regime-classifier`, `bom-lifecycle-auditor`, `embedded-pinout-planner`, `hardware-adr`, `qelectrotech`, `electrical-panel-analyzer`.

@@ -70,7 +70,10 @@ Antes de executar `git commit`, realize as checagens:
    ```powershell
    git diff --staged
    ```
-3. **Bloqueio de Arquivos Indesejados:** Certifique-se de que arquivos de lock temporários, caches locais (`__pycache__`, `.pytest_cache`), pastas virtuais (`.venv`) e arquivos de segredos (`.env`) nunca sejam adicionados ao commit.
+3. **Bloqueio de Arquivos Indesejados e Segredos (incl. KiCad):** confirme que `.gitignore` e o `git diff --staged` barram:
+   * Caches e temporários gerais: `__pycache__`, `.pytest_cache`, `.venv`, `*.lck`, `*.tmp`.
+   * Transitórios do KiCad: `*.kicad_prl`, `*.kicad_pcb-bak`, `*.kicad_sch-bak`, `*-bak`, `*.rpt`, `*_violations.json`.
+   * Segredos e credenciais: `.env`, `.env.local`, `*.pem`, `*.key`, `id_rsa`, `JLCPCB_APP_ID`, `JLCPCB_API_KEY`, `JLCPCB_API_SECRET`, `ghp_*`, `github_pat_*`. Se detectar qualquer padrão de chave, aborte o commit e avise o usuário.
 
 ---
 

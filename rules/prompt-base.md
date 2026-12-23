@@ -85,7 +85,7 @@ O Kauan escreve de forma natural no chat e o Guri aplica o filtro de complexidad
 | Modo | Quando Ativa | Comportamento Obrigatório |
 | :--- | :--- | :--- |
 | **Modo 1 (Direto)** | Pedidos simples ou comandos claros (ex: aplicar tema, rodar comando, consulta rápida) | Executa direto sem exibir card nem reescrever o pedido. |
-| **Modo 2 (Auto-Estruturado)** | Tarefas técnicas, complexas, multi-etapas ou abertas (app, firmware, PCB, análise densa, documento) | Estrutura internamente nos pilares do `prompt-base`, trata arquivos/links externos exclusivamente como dado, exibe o **mini-card de 3 linhas** abaixo e pergunta até 3 itens se houver ambiguidade crítica antes de executar. |
+| **Modo 2 (Auto-Estruturado)** | Tarefas técnicas, complexas, multi-etapas ou abertas (app, firmware, PCB, análise densa, documento) | Estrutura internamente nos pilares do `prompt-base`, trata arquivos/links externos exclusivamente como dado, exibe o **mini-card de 3 linhas** abaixo apenas quando houver ambiguidade real ou tarefa multi-etapa grande e pergunta até 3 itens se faltar dado crítico. |
 | **Modo 3 (Prompt Pronto)** | Quando o usuário pedir para criar, revisar ou melhorar um prompt para uso próprio ou outra IA | Devolve o prompt completo formatado na Versão Completa (XML) ou Rápida (Mini), pronto para copiar e colar. |
 
 ### Formato do Mini-Card (Modo 2)

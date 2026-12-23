@@ -1,30 +1,23 @@
 ---
 name: agent-memory
 description: >-
-  Padrão de arquitetura de memória persistente validado (baseado em sunnyvempati/agent-memory-skill e memodb-io/Acontext).
-  Use para registrar decisões de hardware, pinouts, escolhas de componentes e preferências do usuário em arquivos de estado vivos.
+  Padrão de memória persistente de projeto em arquivo vivo (PROJECT_MEMORY.md).
+  Use em projetos de hardware/PCB para registrar pinouts, componentes LCSC validados e lições de ERC/DRC sem misturar com o cofre global (segundo-cerebro) nem ADRs formais (hardware-adr).
 ---
 
-# Agent Memory Architecture
+# Agent Memory Architecture (Estado de Projeto)
 
-Este guia implementa uma arquitetura de memória persistente baseada no sistema de arquivos para agentes de engenharia, eliminando o esquecimento de contexto entre sessões.
-
----
+Fronteira única de memória do Guri:
+* **Cofre global entre projetos:** `segundo-cerebro` (`$env:USERPROFILE\Segundo_Cerebro\Memoria\`).
+* **Decisão formal de topologia/arquitetura de hardware:** `hardware-adr` (`.agents/adr/ADR-xxx.md`).
+* **Estado vivo do projeto de PCB/hardware atual:** esta skill (`<projeto>/PROJECT_MEMORY.md`).
 
 ## 1. Camadas de Memória
+1. **Trabalho (curto prazo):** contexto da conversa ativa e saídas de ferramentas.
+2. **Semântica (longo prazo):** regras globais em `AGENTS.md` e `rules/`.
+3. **Episódica do projeto:** arquivo `<projeto>/PROJECT_MEMORY.md` com MCU escolhido, pinos ocupados, códigos LCSC validados e lições de DRC/ERC.
 
-1. **Memória de Trabalho (Working Memory - Curto Prazo):**
-   - Contexto da conversa ativa, ferramentas imediatas em execução e raciocínio transitório.
-2. **Memória Semântica (Semantic Memory - Longo Prazo):**
-   - Diretrizes de DFM, regras de integridade de sinal e especificações do fabricante (`GEMINI.md`).
-3. **Memória Episódica do Projeto (Episodic Project Memory):**
-   - Arquivo vivo [PROJECT_MEMORY.md](file:///C:/Projetos_PCB/Novo_Projeto/PROJECT_MEMORY.md).
-   - Registra o histórico das decisões técnicas, o microcontrolador selecionado, os pinos já ocupados, os códigos LCSC validados e as lições aprendidas em erros de DRC anteriores.
-
----
-
-## 2. Protocolo de Sincronização
-
-1. **Ao Iniciar a Sessão:** Ler `PROJECT_MEMORY.md` para carregar imediatamente o estado atual do circuito sem reprocessar histórico.
-2. **Ao Concluir um Bloco Funcional:** Atualizar a tabela de pinos e componentes no `PROJECT_MEMORY.md`.
-3. **Ao Corrigir um Erro de DRC/ERC:** Documentar a causa raiz e a solução na seção de Lições Aprendidas para evitar reincidência.
+## 2. Protocolo
+1. **Ao iniciar a sessão:** ler `<projeto>/PROJECT_MEMORY.md` se existir.
+2. **Ao concluir um bloco funcional:** atualizar tabela de pinos e componentes.
+3. **Ao corrigir erro de DRC/ERC:** anotar causa raiz e solução em Lições Aprendidas.

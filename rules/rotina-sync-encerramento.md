@@ -17,22 +17,15 @@ Quando o usuario disser palavras ou frases como:
    * Gerar ou atualizar o `.context/handoff.md` via `session-handoff` passando itens reais (`python "$HOME\.gemini\config\skills\session-handoff\scripts\handoff.py" --generate --done "..." --next "..."`) e validar obrigatoriamente com `--check` (codigo 0, sem placeholders nem `Branch Git: N/A`).
 
 2. **Segundo Cerebro (`segundo-cerebro`) e Aprendizados:**
-   * Acionar a skill `segundo-cerebro` (`python "$HOME\.gemini\config\skills\segundo-cerebro\scripts\brain_cli.py" inbox`) para triar `00-Entrada/` e mover itens novos para as pastas definitivas do cofre (`C:\Users\kauam.barcellos\Segundo_Cerebro`).
+   * Acionar a skill `segundo-cerebro` (`python "$HOME\.gemini\config\skills\segundo-cerebro\scripts\brain_cli.py" inbox`) para triar `00-Entrada/` e mover itens novos para as pastas definitivas do cofre (`$env:USERPROFILE\Segundo_Cerebro`).
    * Destilar o que foi conversado de util na sessao, registrar decisoes em `Memoria/decisoes.md` (`brain_cli.py decide`) e erros/solucoes em `Memoria/aprendizados.md` (`brain_cli.py learn`), alem de indexar decisoes de bancada via `decision-distiller` quando aplicavel.
    * Mostrar em ate 5 linhas o que mudou no Segundo Cerebro e o que ficou sem lugar.
 
-3. **Acionar o Sync e Auditoria do Cerebro:**
-   * Rodar o `guri-salvar` ou executar a sincronizacao auditada em `$HOME\.gemini\config`:
+3. **Acionar Validação e Sync do Cérebro:**
+   * Validar o repositório e sincronizar via script oficial:
      ```powershell
-     cd $HOME\.gemini\config
-     git fetch origin main --quiet
-     git add -A
-     if (git status --porcelain) {
-         git commit -m "Auto-sync ao encerrar sessao ($(Get-Date -Format 'dd/MM/yyyy HH:mm'))"
-     }
-     if ((git rev-list --count origin/main..HEAD) -gt 0) {
-         git push origin main
-     }
+     python "$HOME\.gemini\config\skills\guri-core\scripts\validate_repo.py"
+     & "$HOME\.gemini\config\sync.bat"
      ```
 
 4. **Auditoria e Status de Confirmacao:**

@@ -1,7 +1,7 @@
 ---
 name: segundo-cerebro
 description: >-
-  Gestor do Segundo Cerebro em Markdown local (C:\Users\kauam.barcellos\Segundo_Cerebro)
+  Gestor do Segundo Cerebro em Markdown local ($env:USERPROFILE\Segundo_Cerebro)
   com busca BM25 em texto simples (sem banco vetorial), captura via 00-Entrada,
   registro permanente de decisoes/aprendizados e rotina "fecha o dia". Use sempre
   que o usuario pedir para lembrar algo antigo, buscar na memoria, salvar uma nota
@@ -10,7 +10,7 @@ description: >-
 
 # Segundo Cerebro (Markdown + BM25 Local)
 
-Esta skill gerencia o cofre de memoria de longo prazo do Kauan em `C:\Users\kauam.barcellos\Segundo_Cerebro` (compativel com Obsidian, sem banco vetorial e com mapa raiz `CLAUDE.md` mantido abaixo de 200 linhas).
+Esta skill gerencia o cofre de memoria de longo prazo do Kauan em `$env:USERPROFILE\Segundo_Cerebro` (compativel com Obsidian, sem banco vetorial e com mapa raiz `CLAUDE.md` mantido abaixo de 200 linhas).
 
 ---
 

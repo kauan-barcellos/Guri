@@ -20,11 +20,13 @@ A destilacao e acionada nos seguintes cenarios:
 
 ---
 
-## 2. Destino das Decisoes
+## 2. Destino das Decisoes (Fronteira Unica)
 
-Dependendo do alcance, a decisao e gravada no local apropriado:
-* **Escopo do Projeto:** Gravada em `.context/decisions.md` no workspace ativo.
-* **Escopo Global de Bancada:** Gravada nas regras centrais do usuario ou no `agent-memory`.
+Grave cada decisao no destino unico correspondente para evitar copia em 4 lugares:
+* **Licao ou decisao global entre projetos:** use `segundo-cerebro` (`$env:USERPROFILE\Segundo_Cerebro\Memoria\decisoes.md` ou `aprendizados.md`).
+* **Decisao formal de arquitetura/topologia de hardware:** use `hardware-adr` (`.agents/adr/ADR-xxx.md`).
+* **Estado vivo de pinout, LCSC e ERC/DRC do projeto PCB:** use `agent-memory` (`<projeto>/PROJECT_MEMORY.md`).
+* **Escopo geral de projeto de software (quando nao houver cofre/ADR):** `.context/decisions.md` no workspace ativo.
 
 ---
 

@@ -39,5 +39,5 @@ Critérios de aprovação (Gate):
 ## 4. Higiene, Segurança e Portabilidade
 * **Sem Binários Pesados:** não versionar modelos CAD pesados (`.FCStd`, `.step`, `.stl`), vídeos ou dumps de dados dentro do repo de configuração do agente.
 * **Sem Segredos:** credenciais e tokens ficam exclusivamente fora do repositório (variáveis de ambiente ou arquivos protegidos no `.gitignore`).
-* **Stack Terminal/TUI:** manter `instalar_guri.ps1` e `guri_terminal.ps1` sincronizados com a stack ativa (`rich`, `textual`, `plotext`, `textual-plotext`, `gum`, `glow`, `starship`, `rg`, `fd`, `bat`, `eza`).
+* **Stack Terminal/TUI:** manter `instalar_guri.ps1` e `skills/guri-core/terminal/guri_terminal.ps1` sincronizados com a stack ativa (`rich`, `textual`, `plotext`, `textual-plotext`, `gum`, `glow`, `starship`, `rg`, `fd`, `bat`, `eza`, `delta`, `gh`, `lazygit`).
 * **Shell Headless Limpo:** qualquer integração no `$PROFILE` (Starship, Atuin) deve verificar `$env:TERM -ne "dumb"` para não poluir saídas automatizadas.

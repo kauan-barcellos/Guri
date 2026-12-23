@@ -3,7 +3,7 @@ name: skill-vault-router
 description: >-
   Roteador sob demanda para módulos internos especializados (skills/skill-vault-router/modules/)
   e para o acervo externo de 1.700+ skills (~/.agents/skills_vault) indexado em SQLite FTS5.
-  Use sempre que uma tarefa exigir tecnologia, framework ou dominio fora das 44 skills core do Guri
+  Use sempre que uma tarefa exigir tecnologia, framework ou dominio fora das 52 skills core do Guri
   (ex: React, Docker, Kubernetes, Terraform, Rust, GeoPandas, MLE, segurança avançada).
 ---
 
@@ -14,7 +14,7 @@ para proteger o orcamento de contexto do Guri. Use `tools/skill_router.py` para 
 apenas os 1 a 3 candidatos relevantes antes de ler qualquer `SKILL.md`.
 
 ## Módulos Internos Versionados (`skills/skill-vault-router/modules/`)
-Para manter o boot enxuto (44 skills core), 29 skills especializadas ficam versionadas neste repositório em `skills/skill-vault-router/modules/<nome>/SKILL.md` e são lidas sob demanda:
+Para manter o boot enxuto (52 skills core), 29 skills especializadas ficam versionadas neste repositório em `skills/skill-vault-router/modules/<nome>/SKILL.md` e são lidas sob demanda:
 * **Web/Frontend:** `frontend-expert`, `react-expert`, `javascript-pro`, `uiux-designer`
 * **Backend/Dados/Infra/Mídia:** `database-migrations`, `docker-patterns`, `hexagonal-architecture`, `mle-workflow`, `geopandas`, `unlimited-svg`
 * **Prompting/Orquestração:** `prompt-dspy`, `prompt-fabric`, `prompt-master`, `prompt-promptfoo`, `subagent-orchestrator-mapreduce`, `continuous-learning-v2`
@@ -22,7 +22,7 @@ Para manter o boot enxuto (44 skills core), 29 skills especializadas ficam versi
 
 ## Fluxo Obrigatorio (3 passos)
 
-1. **Busca Unificada (Recomendado — Core + Subagentes JIT + Vault em 1 comando):**
+1. **Busca Unificada (Recomendado: Core + Subagentes JIT + Vault em 1 comando):**
    ```powershell
    python "$HOME\.gemini\config\tools\skill_router.py" --all --query "<termos>" --top 3
    ```
@@ -32,10 +32,10 @@ Para manter o boot enxuto (44 skills core), 29 skills especializadas ficam versi
    python "$HOME\.gemini\config\tools\skill_router.py" --area <area> --query "<termos>" --top 3
    python "$HOME\.gemini\config\tools\skill_router.py" --query "<termos>" --top 5
 
-   # Apenas Subagentes JIT (85 perfis)
+   # Apenas Subagentes JIT (consulte agents/INDEX.md para o total ativo)
    python "$HOME\.gemini\config\tools\skill_router.py" --agents --query "<termos>" --top 3
 
-   # Apenas Skills Core do Guri (88 skills)
+   # Apenas Skills Core do Guri (52 skills)
    python "$HOME\.gemini\config\tools\skill_router.py" --core --query "<termos>" --top 3
 
    # Listar todas as areas disponiveis (use --all para ver core, agentes e vault)

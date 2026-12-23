@@ -40,5 +40,5 @@ Esta skill impõe o ciclo rigoroso de desenvolvimento orientado a testes, proibi
 
 ---
 
-## 5. Implementação Concreta em Python
-Para a sintaxe exata de fixtures, parametrização de casos de borda e asserções com Pytest, adote os padrões de [python-testing](file:///C:/Users/kauam.barcellos/.gemini/config/skills/python-testing/SKILL.md).
+## 3. Implementação Concreta em Python
+Para a sintaxe exata de fixtures, parametrização de casos de borda e asserções com Pytest, adote os padrões de [python-testing](../python-testing/SKILL.md).

@@ -1,10 +1,8 @@
 ---
 name: pesquisa-apify
 description: >-
-  Assistente de pesquisa de mercado, concorrentes, Google Maps, Instagram e sites
-  com JavaScript/protecao anti-bot via Apify (Sistema 5). Aplica trava obrigatoria
-  de orcamento (maxItems <= 50 e maxTotalChargeUsd <= US$ 0.50), estimativa previa
-  (dry-run), cache diario anti-duplicacao, tabela com links/data e filtro LGPD.
+  Pesquisa de mercado, concorrentes, Google Maps, Instagram e sites com JS/anti-bot via Apify (trava <= 50 itens e <= US$ 0.50, dry-run, cache diario e filtro LGPD).
+  Use quando buscas comuns (Tavily/Brave/Firecrawl) nao conseguirem extrair Google Maps, Instagram ou paginas protegidas por anti-bot.
 ---
 
 # Assistente de Pesquisa com Apify (Sistema 5)
@@ -29,7 +27,7 @@ Use esta skill quando buscas comuns nao conseguirem abrir fichas do **Google Map
 2. Copiar o Personal API Token em `Apify Console -> Settings -> API & Integrations`.
 3. Salvar no arquivo local `$HOME\.gemini\config\.env` (nunca commitar):
    ```env
-   APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxx
+   APIFY_TOKEN=<SEU_TOKEN_AQUI>
    ```
 
 ---

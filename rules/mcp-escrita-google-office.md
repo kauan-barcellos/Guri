@@ -6,10 +6,10 @@ Esta regra se aplica obrigatoriamente sempre que o Guri criar, editar, revisar o
 
 ---
 
-## 1. Aplicação Obrigatória das Duas Skills
-Antes de escrever ou alterar qualquer texto via MCP nesses documentos, aplicar sempre em conjunto:
-1. **`seu-tom-de-voz`:** garante voz autêntica, posição clara, autoridade prática e disciplina factual (nunca inventar números, citações ou medições).
-2. **`humanizer`:** remove traços típicos de texto gerado por IA (travessões, oposição correlativa, clichês corporativos, caudas de gerúndio, frases genéricas de preenchimento e ritmo mecânico).
+## 1. Aplicação das Skills de Voz e Revisão
+Antes de escrever ou alterar qualquer texto via MCP nesses documentos, aplicar as regras de `rules/seu-tom-de-voz.md` junto com:
+1. **`seu-tom-de-voz`:** textos em pt-BR (voz autêntica, posição clara, filtros anti-IA e disciplina factual).
+2. **`humanizer`:** textos em inglês (ou revisão complementar opcional quando o documento for bilíngue/EN).
 
 ---
 

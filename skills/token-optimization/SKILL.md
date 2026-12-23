@@ -1,17 +1,17 @@
 ---
 name: token-optimization
 description: >-
-  Suíte multi-frentes de economia e otimização dinâmica de tokens (baseada em Aider, RTK, Headroom, LLMLingua e GPTCache).
-  Contém scripts para extração AST Repo-Map, filtragem de logs/testes, poda de JSON/MCP, compressão textual e cache de fatos em SQLite.
+  Suíte de economia dinâmica de tokens em Python nativo (AST Repo-Map, filtro de logs, poda de JSON/MCP, compressão textual, cache SQLite e telemetria).
+  Use quando precisar inspecionar repositórios grandes, filtrar saídas extensas de testes/build, compactar retornos MCP ou checar o uso de tokens da sessão.
 ---
 
 # Token Optimization Suite: Economia Dinâmica Multi-Frentes
 
-Este guia e conjunto de ferramentas implementam uma abordagem em 5 frentes ativas para reduzir o consumo de tokens, acelerar respostas e impedir a degradação da janela de contexto.
+Este guia e conjunto de ferramentas implementam uma abordagem em 6 frentes ativas para reduzir o consumo de tokens, acelerar respostas e acompanhar a janela de contexto.
 
 ---
 
-## 1. As 5 Frentes de Economia Implementadas
+## 1. As 6 Frentes de Economia Implementadas
 
 A suíte está implementada em Python nativo dentro da pasta `scripts/token_optimizer/` sem dependências externas:
 
@@ -61,7 +61,7 @@ A suíte está implementada em Python nativo dentro da pasta `scripts/token_opti
 ### Via Linha de Comando (CLI):
 ```powershell
 # Configurar PYTHONPATH temporário apontando para scripts
-$env:PYTHONPATH="C:\Users\kauam.barcellos\.gemini\config\skills\token-optimization\scripts"
+$env:PYTHONPATH="$HOME\.gemini\config\skills\token-optimization\scripts"
 
 # 1. Gerar Repo-Map condensado de uma pasta ou arquivo
 python -m token_optimizer --path "C:\Projetos\MeuProjeto"
@@ -81,8 +81,8 @@ python scripts\guri_stats.py
 
 ### Via Código Python:
 ```python
-import sys
-sys.path.insert(0, r"C:\Users\kauam.barcellos\.gemini\config\skills\token-optimization\scripts")
+import os, sys
+sys.path.insert(0, os.path.expanduser(r"~\.gemini\config\skills\token-optimization\scripts"))
 
 from token_optimizer import TokenOptimizer
 

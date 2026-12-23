@@ -1,8 +1,8 @@
 ---
 name: python-testing
 description: >-
-  Padrões avançados de testes em Python com Pytest (baseado em affaan-m/ECC).
-  Fixtures idiomáticas, parametrização cirúrgica de casos de borda, mocks seguros e testes assíncronos.
+  Padroes de testes em Python com Pytest (fixtures, parametrizacao de borda, mocks e async).
+  Use quando for criar ou melhorar suites de teste Python com Pytest.
 ---
 
 # Python Testing: Padrões Avançados com Pytest

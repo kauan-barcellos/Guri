@@ -57,7 +57,7 @@ Nao declare uma skill pronta sem testar disparo e resistencia:
 3. **Calibre a `description`:** ajuste os verbos de gatilho se houver falso positivo ou falso negativo.
 
 ### Fase 5: Registro e Validacao do Repositorio
-1. Se for **Skill Core**, registre o nome em `C:\Users\kauam.barcellos\.gemini\config\AGENTS.md` (mantendo <= 150 linhas) e em `rules/commands-quick-ref.md`.
+1. Se for **Skill Core**, registre o nome em `$HOME\.gemini\config\AGENTS.md` (mantendo <= 150 linhas) e em `rules/commands-quick-ref.md`.
 2. Valide todo o repositorio (incluindo anti-drift e Context Health Score):
 ```powershell
 python "$HOME\.gemini\config\skills\guri-core\scripts\validate_repo.py"

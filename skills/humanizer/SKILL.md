@@ -1,9 +1,8 @@
 ---
 name: humanizer
 description: |
-  Use when editing or reviewing text to remove AI-generated traces and make it sound more natural and human-like.
-  For detecting and fixing: AI vocabulary (delve, leverage, tapestry), promotional tone, superficial -ing analyses,
-  vague attributions, formatting artifacts (curly quotes, excessive bold), and injecting authentic voice.
+  Use only when editing or reviewing English text to remove AI-generated traces and make it sound natural (for Portuguese text, use seu-tom-de-voz).
+  Detects AI vocabulary (delve, leverage, tapestry), promotional tone, superficial -ing analyses, vague attributions and formatting artifacts.
   Based on Wikipedia's "Signs of AI writing" guide maintained by WikiProject AI Cleanup.
 ---
 
@@ -213,7 +212,7 @@ Avoiding AI patterns is half the work. Sterile, voiceless writing is just as obv
 - **Acknowledge complexity** - "This is impressive but also unsettling" beats "This is impressive"
 - **Use "I" appropriately** - First-person isn't unprofessional, it's honest
 - **Allow some mess** - Perfect structure feels algorithmic. Tangents are human.
-- **Be specific about feelings** - Not "this is concerning" but "the agents running at 3am while nobody watches—that's unsettling"
+- **Be specific about feelings** - Not "this is concerning" but "the agents running at 3am while nobody watches, that's unsettling"
 
 ---
 
@@ -221,14 +220,5 @@ Avoiding AI patterns is half the work. Sterile, voiceless writing is just as obv
 
 1. **Rewritten text** - The humanized version
 2. **Changes summary** (optional) - Brief list of what was fixed
-
----
-
-## References
-
-For detailed patterns and examples, see:
-- [AI Patterns (Chinese)](references/ai-patterns-zh.md) - 24 AI writing patterns with examples
-- [Humanizing Techniques](references/humanizing-techniques.md) - 5 techniques with templates
-- [Wikipedia Indicators](references/wikipedia-indicators.md) - Technical detection signals
 
 Based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup.

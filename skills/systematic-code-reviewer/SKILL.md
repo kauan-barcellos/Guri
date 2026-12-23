@@ -23,7 +23,7 @@ Todo diff gerado deve ser inspecionado ativamente contra as categorias de vulner
 | **1. Casos de Borda e Entradas** | Validacao de limites e tipos | Falta de verificacao de `None`/nulo, listas vazias, divisoes por zero, strings com caracteres especiais. |
 | **2. Concorrencia e Processos** | Isolamento e travamentos | Processos sem `timeout`, locks sem context manager (`with`), variaveis compartilhadas nao thread-safe. |
 | **3. Recursos do Sistema** | Ciclo de vida de I/O | Arquivos, sockets ou conexoes de banco de dados sem fechamento garantido no bloco `finally`. |
-| **4. Complexidade e Design** | Principio da Responsabilidade Unica | Funcoes acumulando multiplas responsabilidades (*god functions*), aninhamento de `if/else` superior a 3 niveis. |
+| **4. Complexidade e Design** | Principio da Responsabilidade Unica | Funcoes acumulando multiplas responsabilidades (*god functions*), aninhamento de `if/else` superior a 4 niveis (alinhado com `ponytail`). |
 | **5. Seguranca e Robustez** | Superficie de ataque | Execucao de shell sem escape seguro, injecao de comandos, caminhos com concatenacao manual de strings. |
 
 ---

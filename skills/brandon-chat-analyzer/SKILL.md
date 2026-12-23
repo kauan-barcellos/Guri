@@ -1,11 +1,8 @@
 ---
 name: brandon-chat-analyzer
 description: >-
-  Analisador comportamental de conversas exportadas (WhatsApp) no modelo hibrido
-  inspirado no What Brandon Thinks. Usa scripts Python deterministicos para parse,
-  mascaramento PII, amostragem temporal uniforme, estatisticas Q1-Q4 e validacao
-  de citacoes literais, enquanto o proprio agente executa os 3 passes cognitivos
-  (Forense, Juiz com Counter-reads e Persona) sem necessidade de API key externa.
+  Analisador comportamental local de conversas exportadas do WhatsApp (parse, mascaramento PII, amostragem temporal, estatisticas Q1-Q4 e 3 passes cognitivos).
+  Use quando o usuario pedir para analisar um historico ou exportacao de conversa do WhatsApp sem depender de API externa.
 ---
 
 # Brandon Chat Analyzer (Modo Hibrido Local)

@@ -1,7 +1,8 @@
 ---
 name: electrical-panel-analyzer
 description: >-
-  Guides the agent in systematically analyzing visual PDFs and images of electrical panel diagrams. Extracts dimensions, internal/external layouts, and component TAGs without hallucination, outputting a professional Markdown report.
+  Analisa PDFs e imagens de diagramas de paineis eletricos (dimensoes, layouts internos/externos e TAGs de componentes) e gera relatorio Markdown.
+  Use quando precisar inspecionar diagramas visuais de paineis eletricos ou listas de componentes sem inventar TAGs.
 ---
 
 # Electrical Panel Analyzer

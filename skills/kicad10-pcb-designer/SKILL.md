@@ -1,128 +1,51 @@
 ---
 name: kicad10-pcb-designer
 description: >-
-  Especialista em desenvolvimento de esquemáticos e layout de PCB no KiCad 10.0 integrado com o KiCad MCP Server.
-  Use quando for adicionar componentes, conectar pinos, definir net classes, rotear trilhas,
-  gerenciar planos de terra, executar validações ERC/DRC e preparar dados de fabricação para JLCPCB.
+  Hub operacional de KiCad 10.0 via KiCad MCP Server para esquemáticos, roteamento, ERC/DRC e exportação JLCPCB.
+  Use ao adicionar componentes, conectar pinos, rotear trilhas, resolver erros de ERC/DRC ou gerar pacote de fabricação.
 ---
 
-# KiCad 10.0 & JLCPCB Hardware Design Specialist
+# KiCad 10.0 & JLCPCB (Operação MCP)
 
-Este guia operacional orienta a execução precisa e econômica de tarefas no KiCad 10.0 utilizando as ferramentas do KiCad MCP Server.
-
----
-
-## 1. Regras de Eficiência para o KiCad MCP (Economia de Tokens)
-
-1. **Parâmetros Precisos na Primeira Chamada:**
-   - Evitar chamadas exploratórias desnecessárias. Sempre consulte o arquivo de esquema da ferramenta em caso de dúvida antes da invocação.
-   - Para abrir o projeto: `open_project(filename: "C:/Projetos_PCB/Novo_Projeto/placa_fechamento.kicad_pro")`.
-   - Para salvar alterações: `save_board(force: true)`.
-
-2. **Operações em Lote (*Batch Operations*):**
-   - Prefira ferramentas em lote como `batch_add_components` ou `batch_add_and_connect` em vez de múltiplas chamadas individuais para economizar turnos e tokens.
-
-3. **Verificação Imediata:**
-   - Sempre rode `run_erc` após modificações no esquemático.
-   - Sempre rode `run_drc` após modificações no layout de trilhas ou planos.
+Use as skills irmãs sob demanda para não duplicar regras:
+* **Topologia e regras DFM (COTS vs discreto, ergonomia):** `kicad10-hardware-design`.
+* **Ciclo de vida e custo JLCPCB/LCSC (513k peças offline):** `bom-lifecycle-auditor`.
+* **Largura de trilha, folga 3W e retorno de terra:** `kicad-regime-classifier`.
+* **Pinagem e strapping pins de MCU:** `embedded-pinout-planner`.
 
 ---
 
-## 2. Seleção Inteligente de Componentes (JLCPCB PCBA)
+## 1. Eficiência no KiCad MCP
+1. Consulte o schema da ferramenta em caso de dúvida antes de chamar; abra o projeto com `open_project(filename: "<projeto>/<nome>.kicad_pro")` e salve com `save_board(force: true)`.
+2. Prefira chamadas em lote (`batch_add_components`, `batch_add_and_connect`) para reduzir turnos.
+3. Rode `run_erc` após mexer no esquemático e `run_drc` após mexer em trilhas ou planos.
+4. Desacoplamento: capacitor de 100 nF a menos de 2.0 mm de cada VDD/VCC, em topologia *flow-through*.
 
-1. **Busca na Base Local JLCPCB (513.000 componentes offline):**
-   - Utilize `search_jlcpcb_parts` para consultar estoque e preços reais instantaneamente sem requisições HTTP externas lentas.
-   - Priorize componentes da categoria **Basic Parts** da JLCPCB (`library_type: "Basic"`). Eles não geram taxa de troca de carretel ($3.00/linha) e estão sempre em estoque.
-   - Sempre preencha a propriedade `LCSC Part #` no símbolo esquemático usando `set_schematic_component_property`.
+## 2. Roteamento e FreeRouting
+1. **Manual primeiro:** trilhas de alimentação grossas (0.5 mm a 1.0 mm), diodos TVS na entrada do conector, cristal com *guard ring* e pares diferenciais (USB/RS485).
+2. **Autoroteamento:** apenas para barramentos secundários não críticos via `autoroute`.
+3. **Pós-autoroteamento:** `refill_zones` e `run_drc` garantindo clearance mínimo de 0.15 mm.
 
-2. **Componentes Incomuns / 3D Bundles:**
-   - Para partes sem modelo oficial no KiCad (ex: conectores USB-C específicos, sensores raros), consulte `search_parts_registry` e use `download_registry_part` para importar o bundle com símbolo, pegada e modelo 3D.
+## 3. Inspeção Visual
+* Rode `python .agents/scripts/generate_previews.py` e forneça links para `<projeto>/docs/previews/pcb_top.svg`, `pcb_bottom.svg` e o SVG do esquemático gerado no projeto ativo.
 
-3. **Desacoplamento e Conexão:**
-   - Cada pino VDD/VCC do MCU ou CI deve ter um capacitor cerâmico de 100 nF a menos de 2.0 mm no layout.
-   - Conecte o capacitor na topologia *flow-through*: a trilha de alimentação atinge o pad do capacitor antes de entrar no CI.
+## 4. Heurísticas de ERC
+* **"Pin connected to other pins, but not driven":** inserir `power:PWR_FLAG` no nó de alimentação.
+* **"Pin not connected":** usar `add_no_connect` em pinos intencionalmente livres.
+* **"Different nets connected to the same pin":** separar ou renomear os rótulos em conflito.
 
----
+## 5. Heurísticas de DRC
+* **"Clearance violation" (< 0.15 mm):** deslocar segmento com `modify_trace` ou re-rotear em 45°.
+* **"Unconnected items":** completar rota com `route_trace` ou rodar `refill_zones`.
+* **"Courtyard overlap" (< 0.25 mm):** reposicionar com `move_component`.
+* **"Annular width violation" (< 0.15 mm):** usar via padrão 0.60 mm / furo 0.30 mm.
 
-## 3. Autoroteamento de Sinais Secundários (FreeRouting)
+## 6. Notas por Subcircuito
+* **Reguladores (COTS primeiro conforme `kicad10-hardware-design`):** quando um conversor DC-DC discreto for inevitável, mantenha o loop `Cin -> SW -> L -> Cout` compacto em `F.Cu`, nó `SW` mínimo e `FB` curto longe do indutor. Para LDOs, cole `Cin`/`Cout` nos pinos com vias térmicas no GND.
+* **Cristais (HSE/LSE):** até 5 mm do MCU, anel de guarda aterrado, sem trilhas de sinal por baixo.
+* **ESD/TVS:** imediatamente na entrada do conector, *in-line flow-through* (sem stubs), mínimo 2 vias de GND.
+* **Barramentos:** I2C com pull-ups (2.2k a 4.7k) junto ao mestre; SPI com folga 3W no SCK e série 22R a 33R; entradas digitais com RC + TVS.
 
-1. **Roteamento Manual Prioritário:** Trilhas de alimentação grossas (0.5 mm a 1.0 mm), diodos TVS na entrada do conector, oscilador/cristal com guard ring e pares diferenciais (USB / RS485) são **sempre roteados manualmente** primeiro.
-2. **Autoroteamento em Lote:** Para barramentos secundários densos de GPIOs, LEDs e linhas de controle não críticas, exporte a malha e acione o FreeRouting via `autoroute`.
-3. **Pós-Autoroteamento:** Executar `refill_zones` e `run_drc` para certificar que nenhuma regra DFM de clearance (0.15 mm) foi violada.
-
----
-
-## 4. Inspeção Visual Automática no Chat
-
-- Após cada avanço estrutural no esquemático ou no layout, execute o script:
-  `python .agents/scripts/generate_previews.py`
-- Esse script gera arquivos vetoriais em `docs/previews/`:
-  - [pcb_top.svg](file:///C:/Projetos_PCB/Novo_Projeto/docs/previews/pcb_top.svg)
-  - [pcb_bottom.svg](file:///C:/Projetos_PCB/Novo_Projeto/docs/previews/pcb_bottom.svg)
-  - [schematic.svg](file:///C:/Projetos_PCB/Novo_Projeto/docs/previews/schematic.svg)
-- Forneça os links diretos para que o usuário possa inspecionar visualmente a placa sem abrir o KiCad.
-
----
-
-## 3. Heurísticas Rápidas de Resolução de ERC no KiCad
-
-- **Erro: "Pin connected to other pins, but not driven by any pin":**
-  - Causa: Linhas de alimentação derivadas de conectores, fusíveis ou saídas de reguladores passivos.
-  - Correção: Inserir símbolo `power:PWR_FLAG` conectado ao nó de alimentação.
-- **Aviso: "Pin not connected":**
-  - Causa: Pinos de CIs intencionalmente não utilizados (GPIOs sobrando, pinos NC).
-  - Correção: Usar `add_no_connect` nas coordenadas exatas do pino.
-- **Aviso: "Different nets connected to the same pin":**
-  - Causa: Conexão acidental de dois rótulos com nomes diferentes no mesmo fio.
-  - Correção: Renomear ou isolar os segmentos de fio.
-
----
-
-## 4. Heurísticas Rápidas de Resolução de DRC no KiCad
-
-- **Erro: "Clearance violation":**
-  - Causa: Trilha ou via muito próxima de outro elemento condutor (< 0.15 mm).
-  - Correção: Deslocar o segmento com `modify_trace` ou re-rotear em 45°.
-- **Erro: "Unconnected items":**
-  - Causa: Rede com airwire pendente (*ratsnest*).
-  - Correção: Completar o roteamento com `route_trace` ou verificar preenchimento de zona com `refill_zones`.
-- **Erro: "Courtyard overlap":**
-  - Causa: Footprints muito próximos fisicamente (< 0.25 mm).
-  - Correção: Reposicionar o componente com `move_component`.
-- **Erro: "Annular width violation":**
-  - Causa: Via com anel anular < 0.15 mm (diâmetro - furo < 0.30 mm).
-  - Correção: Usar sempre via padrão de 0.60 mm de diâmetro para furo de 0.30 mm.
-
----
-
-## 6. Diretrizes Específicas por Subcircuito
-
-1. **Fontes Chaveadas (DC-DC Buck/Boost):**
-   - Loop de alta corrente ($C_{in} \to SW \to L \to C_{out}$) ultra-compacto em `F.Cu`.
-   - Nó de chaveamento ($SW$) com área mínima para conter emissão $dV/dt$.
-   - Trilha de Feedback ($FB$) fina, curta e distante do indutor.
-2. **Reguladores Lineares (LDO):**
-   - Capacitores de entrada e saída colados nos pinos $V_{IN}$ e $V_{OUT}$ com vias térmicas no plano de terra.
-3. **Osciladores e Cristais (HSE/LSE):**
-   - Máximo de 5 mm dos pinos do MCU; anel de guarda aterrado; proibido passar trilhas de sinal sob o cristal.
-4. **Proteção ESD e TVS:**
-   - Diodos TVS na entrada imediata do conector com roteamento *in-line flow-through* (sem stubs) e no mínimo 2 vias de terra.
-5. **Barramentos e I/O:**
-   - I2C: Pull-ups (2.2k a 4.7k) próximos ao mestre; trilhas SDA/SCL pareadas.
-   - SPI: Trilha de clock (SCK) com folga 3W; resistor amortecedor série de 22R a 33R.
-   - Entradas Digitais: Filtro RC (debounce de hardware) + clamp diode/TVS.
-
----
-
-## 7. Procedimento de Finalização e Exportação
-
-1. Executar `refill_zones` para preencher os planos de cobre `F.Cu` e `B.Cu`.
-2. Executar `save_board(force: true)`.
-3. Executar `run_drc` e assegurar 0 violações.
-4. Exportar pacote JLCPCB para a pasta `fabrication/`:
-   - `export_gerbers` -> `fabrication/gerbers/`
-   - `export_drill` -> `fabrication/gerbers/`
-   - `export_bom` -> `fabrication/assembly/bom.csv`
-   - `export_pos` -> `fabrication/assembly/positions.csv`
-   - `export_sch_pdf` -> `fabrication/pdf/schematic.pdf`
-   - `export_pcb_pdf` -> `fabrication/pdf/pcb.pdf`
+## 7. Exportação JLCPCB
+1. `refill_zones`, `save_board(force: true)` e `run_drc` com 0 violações.
+2. Exportar para `fabrication/`: `export_gerbers` e `export_drill` (`gerbers/`), `export_bom` (`assembly/bom.csv`), `export_pos` (`assembly/positions.csv`), `export_sch_pdf` e `export_pcb_pdf` (`pdf/`).
