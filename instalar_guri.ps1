@@ -96,9 +96,10 @@ try {
             Write-Host "  [*] $Label..." -ForegroundColor Gray
             $outLines = @()
             $code = 0
+            $global:LASTEXITCODE = 0
             try {
                 $outLines = @(& $Action @ArgumentList 2>&1)
-                if ($null -ne $LASTEXITCODE) { $code = [int]$LASTEXITCODE }
+                if ($null -ne $global:LASTEXITCODE) { $code = [int]$global:LASTEXITCODE }
             } catch {
                 $outLines = @($_.Exception.Message)
                 $code = 1
@@ -118,13 +119,23 @@ try {
             $env:PATH = $InjectedPath
             $global:LASTEXITCODE = 0
             $sb = [scriptblock]::Create($ScriptText)
-            $res = @(& $sb @ArgsPassed 2>&1 | ForEach-Object { "$_" })
-            $ec = if ($null -ne $global:LASTEXITCODE) { [int]$global:LASTEXITCODE } else { 0 }
+            $ec = 0
+            $res = @()
+            try {
+                $res = @(& $sb @ArgsPassed 2>&1 | ForEach-Object { "$_" })
+                if ($null -ne $global:LASTEXITCODE -and [int]$global:LASTEXITCODE -ne 0) {
+                    $ec = [int]$global:LASTEXITCODE
+                }
+            } catch {
+                $res += $_.Exception.Message
+                $ec = if ($null -ne $global:LASTEXITCODE -and [int]$global:LASTEXITCODE -ne 0) { [int]$global:LASTEXITCODE } else { 1 }
+            }
             [PSCustomObject]@{ ExitCode = $ec; Lines = $res }
         } -ArgumentList $currentPath, $Action.ToString(), $ArgumentList
 
         $frames = @("|", "/", "-", "\")
         $idx = 0
+        $jobFailed = $false
         try {
             while ($job.State -eq "Running" -or $job.State -eq "NotStarted") {
                 $f = $frames[$idx % $frames.Count]
@@ -134,6 +145,7 @@ try {
                 Start-Sleep -Milliseconds 140
                 $idx++
             }
+            $jobFailed = ($job.State -eq "Failed")
             $jobResult = Receive-Job -Job $job -ErrorAction SilentlyContinue | Select-Object -Last 1
         } finally {
             Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
@@ -141,7 +153,7 @@ try {
 
         $sw.Stop()
         $elapsed = Format-Elapsed $sw.Elapsed
-        $code = if ($jobResult -and $null -ne $jobResult.ExitCode) { [int]$jobResult.ExitCode } else { 0 }
+        $code = if ($jobFailed -or $null -eq $jobResult -or $null -eq $jobResult.ExitCode) { 1 } else { [int]$jobResult.ExitCode }
         $lines = if ($jobResult -and $jobResult.Lines) { @($jobResult.Lines) } else { @() }
 
         $clearPad = " " * ([Math]::Max(8, $Label.Length + 20))
@@ -191,6 +203,114 @@ try {
             return ($LASTEXITCODE -eq 0 -and "$out" -match "Python\s+\d+")
         } catch {
             return $false
+        }
+    }
+
+    function Disable-WindowsStorePythonAliases {
+        $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME "AppData\Local" }
+        $appsDir = Join-Path $localApp "Microsoft\WindowsApps"
+        $removed = @()
+        foreach ($stub in @("python.exe", "python3.exe")) {
+            $stubPath = Join-Path $appsDir $stub
+            if (-not (Get-Item -LiteralPath $stubPath -Force -ErrorAction SilentlyContinue)) { continue }
+            $isRealPython = $false
+            try {
+                $verOut = & $stubPath --version 2>&1
+                $isRealPython = ($LASTEXITCODE -eq 0 -and "$verOut" -match "Python\s+\d+")
+            } catch {}
+            if ($isRealPython) { continue }
+            try {
+                Remove-Item -LiteralPath $stubPath -Force -ErrorAction Stop
+                $removed += $stub
+            } catch {
+                Write-Host "  [AVISO] Nao foi possivel remover alias '$stub' da Microsoft Store: $($_.Exception.Message)" -ForegroundColor Yellow
+                Write-Host "          Desative em: Configuracoes > Aplicativos > Configuracoes avancadas do aplicativo > Aliases de execucao." -ForegroundColor DarkGray
+            }
+        }
+        if ($removed.Count -gt 0) {
+            Write-Host "  [OK] Aliases falsos da Microsoft Store removidos: $($removed -join ', ')" -ForegroundColor Green
+        }
+    }
+
+    function Ensure-PowerShellExecutionPolicy {
+        $current = Get-ExecutionPolicy -Scope CurrentUser
+        if ($current -in @("Undefined", "Restricted", "AllSigned")) {
+            try {
+                Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force -ErrorAction Stop
+                Write-Host "  [OK] ExecutionPolicy (CurrentUser) ajustada para RemoteSigned." -ForegroundColor Green
+            } catch {
+                Write-Host "  [AVISO] Nao foi possivel ajustar ExecutionPolicy: $($_.Exception.Message)" -ForegroundColor Yellow
+                Write-Host "          Rode manualmente: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned" -ForegroundColor DarkGray
+            }
+        }
+    }
+
+    function Ensure-PythonInPath {
+        if (Test-WorkingPython) { return $true }
+        $pyExe = $null
+        if (Get-Command py -ErrorAction SilentlyContinue) {
+            try {
+                $cand = (& py -3 -c "import sys; print(sys.executable)" 2>$null | Select-Object -First 1)
+                if ($cand -and (Test-Path $cand.Trim())) { $pyExe = $cand.Trim() }
+            } catch {}
+        }
+        if (-not $pyExe) {
+            $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME "AppData\Local" }
+            $found = Get-ChildItem (Join-Path $localApp "Programs\Python") -Filter "Python3*" -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName "python.exe" } |
+                Where-Object { Test-Path $_ } | Select-Object -First 1
+            if ($found) { $pyExe = $found }
+        }
+        if ($pyExe) {
+            $pyDir = Split-Path -Parent $pyExe
+            $pyScripts = Join-Path $pyDir "Scripts"
+            Add-UserPathEntry -Entry $pyDir
+            if (Test-Path $pyScripts) { Add-UserPathEntry -Entry $pyScripts }
+            $env:PATH = "$pyDir;$pyScripts;$env:PATH"
+        }
+        return (Test-WorkingPython)
+    }
+
+    function Sanitize-McpConfig {
+        param([string]$ConfigDir)
+        $mcpPath = Join-Path $ConfigDir "mcp_config.json"
+        if (-not (Test-Path $mcpPath)) { return }
+        try {
+            $mcpJson = Get-Content $mcpPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if (-not $mcpJson -or -not $mcpJson.mcpServers) { return }
+            $cleanServers = [PSCustomObject]@{}
+            $removed = @()
+            foreach ($prop in $mcpJson.mcpServers.PSObject.Properties) {
+                $srv = $prop.Value
+                $valid = $true
+                $cmd = [string]$srv.command
+                if ($cmd -match '^[A-Za-z]:\\') {
+                    if (-not (Test-Path -LiteralPath $cmd)) { $valid = $false }
+                } elseif ($cmd -and -not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
+                    $valid = $false
+                }
+                if ($valid -and $srv.args) {
+                    foreach ($a in @($srv.args)) {
+                        if (([string]$a) -match '^[A-Za-z]:\\' -and -not (Test-Path -LiteralPath ([string]$a))) {
+                            $valid = $false
+                            break
+                        }
+                    }
+                }
+                if ($valid) {
+                    $cleanServers | Add-Member -MemberType NoteProperty -Name $prop.Name -Value $srv -Force
+                } else {
+                    $removed += $prop.Name
+                }
+            }
+            if ($removed.Count -gt 0) {
+                $mcpJson.mcpServers = $cleanServers
+                Write-Utf8NoBom -Path $mcpPath -Content (($mcpJson | ConvertTo-Json -Depth 10) + "`n")
+                & git -C $ConfigDir update-index --skip-worktree mcp_config.json 2>$null
+                Write-Host "  [INFO] MCPs sem binario local removidos de mcp_config.json: $($removed -join ', ')" -ForegroundColor Gray
+            }
+        } catch {
+            Write-Host "  [AVISO] Nao foi possivel sanitizar mcp_config.json: $($_.Exception.Message)" -ForegroundColor Yellow
         }
     }
 
@@ -637,6 +757,7 @@ try {
 
     # 1/6 Git, Python, Antigravity CLI
     Show-Step -Current 1 -Total $coreTotal -Title "Dependencias base (Git, Python, Antigravity CLI)" -Detail "Confere ou instala as 3 ferramentas basicas do sistema."
+    Ensure-PowerShellExecutionPolicy
     $hasWinget = [bool](Get-Command winget -ErrorAction SilentlyContinue)
 
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -647,9 +768,10 @@ try {
     }
     Write-Host "  [OK] Git: $(git --version)" -ForegroundColor Green
 
-    if (-not (Test-WorkingPython)) {
+    Disable-WindowsStorePythonAliases
+    if (-not (Ensure-PythonInPath)) {
         if ($hasWinget) { $null = Install-WingetPkg -Id "Python.Python.3.12" -Label "Python 3.12" }
-        if (-not (Test-WorkingPython)) {
+        if (-not (Ensure-PythonInPath)) {
             throw "Instale o Python 3.10+ (winget install --id Python.Python.3.12 -e) e execute novamente."
         }
     }
@@ -690,24 +812,27 @@ try {
         & git config --global --add safe.directory $safeDir 2>$null
     }
 
+    $cleanCompName = ($env:COMPUTERNAME -replace '[^a-zA-Z0-9-]', '').ToLower()
     $localHostname = $null
+    $localCliHostname = $null
     if (Test-Path "$configPath\config.json") {
         try {
             $rawConfig = Get-Content "$configPath\config.json" -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
-            if ($rawConfig.userSettings.remoteControlHostname) {
+            if ($rawConfig.userSettings.remoteControlHostname -and $rawConfig.userSettings.remoteControlHostname -like "$cleanCompName-*") {
                 $localHostname = $rawConfig.userSettings.remoteControlHostname
+            }
+            if ($rawConfig.userSettings.cliRemoteControlHostname -and $rawConfig.userSettings.cliRemoteControlHostname -like "$cleanCompName-*") {
+                $localCliHostname = $rawConfig.userSettings.cliRemoteControlHostname
             }
         } catch {}
     }
-    if (-not $localHostname) {
-        $cleanCompName = ($env:COMPUTERNAME -replace '[^a-zA-Z0-9-]', '').ToLower()
-        $localHostname = "$cleanCompName-shard"
-    }
+    if (-not $localHostname) { $localHostname = "$cleanCompName-shard" }
+    if (-not $localCliHostname) { $localCliHostname = "$cleanCompName-cli" }
 
     if (Test-Path "$configPath\.git") {
-        $pullRes = Invoke-WithSpinner -Label "Atualizando cerebro (git pull origin main)" -ArgumentList @($configPath) -Action {
+        $pullRes = Invoke-WithSpinner -Label "Atualizando cerebro (git pull --ff-only origin main)" -ArgumentList @($configPath) -Action {
             param($dir)
-            & git -C $dir pull origin main
+            & git -C $dir pull --ff-only origin main
         }
         Add-SummaryEntry "Essencial: Cerebro Git" $(if ($pullRes.ExitCode -eq 0) { "OK" } else { "AVISO" }) "git pull ($($pullRes.Elapsed))"
     } else {
@@ -716,9 +841,9 @@ try {
             & git -C $dir init --quiet
             & git -C $dir remote add origin $url 2>$null
             & git -C $dir fetch origin main --quiet
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+            if ($LASTEXITCODE -ne 0) { throw "git fetch falhou (codigo $LASTEXITCODE)" }
             & git -C $dir checkout -f -B main origin/main --quiet
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+            if ($LASTEXITCODE -ne 0) { throw "git checkout falhou (codigo $LASTEXITCODE)" }
             & git -C $dir branch --set-upstream-to=origin/main main 2>$null
         }
         if ($cloneRes.ExitCode -ne 0) { throw "Falha ao sincronizar $RepoUrl em $configPath." }
@@ -733,11 +858,13 @@ try {
                 $cfg | Add-Member -MemberType NoteProperty -Name "userSettings" -Value ([PSCustomObject]@{}) -Force
             }
             $cfg.userSettings | Add-Member -MemberType NoteProperty -Name "remoteControlHostname" -Value $localHostname -Force
+            $cfg.userSettings | Add-Member -MemberType NoteProperty -Name "cliRemoteControlHostname" -Value $localCliHostname -Force
             Write-Utf8NoBom -Path "$configPath\config.json" -Content (($cfg | ConvertTo-Json -Depth 10) + "`n")
             & git -C "$configPath" update-index --skip-worktree config.json 2>$null
-            Write-Host "  [OK] Hostname local protegido: $localHostname" -ForegroundColor Green
+            Write-Host "  [OK] Hostnames locais protegidos: $localHostname / $localCliHostname" -ForegroundColor Green
         } catch {}
     }
+    Sanitize-McpConfig -ConfigDir $configPath
 
     # 3/6 Executaveis globais
     Show-Step -Current 3 -Total $coreTotal -Title "Atalhos globais (guri e opt)" -Detail "Cria launchers para abrir o assistente e economizar tokens de qualquer pasta."
@@ -748,9 +875,9 @@ try {
     } else {
         $fallbackBin = Join-Path $HOME "bin"
         if (-not (Test-Path $fallbackBin)) { New-Item -ItemType Directory -Path $fallbackBin -Force | Out-Null }
-        Add-UserPathEntry -Entry $fallbackBin
         $fallbackBin
     }
+    Add-UserPathEntry -Entry $targetBinDir
 
     $guriBatContent = @'
 @echo off
@@ -765,13 +892,23 @@ if exist "%USERPROFILE%\.gemini\config\.git" (
     )
 )
 endlocal
-python "%USERPROFILE%\.gemini\config\skills\guri-core\scripts\banner.py"
+where py >nul 2>&1
+if %errorlevel%==0 (
+    py -3 "%USERPROFILE%\.gemini\config\skills\guri-core\scripts\banner.py"
+) else (
+    python "%USERPROFILE%\.gemini\config\skills\guri-core\scripts\banner.py"
+)
 agy %*
 '@
     $optBatContent = @'
 @echo off
 set "PYTHONPATH=%USERPROFILE%\.gemini\config\skills\token-optimization\scripts"
-python -m token_optimizer %*
+where py >nul 2>&1
+if %errorlevel%==0 (
+    py -3 -m token_optimizer %*
+) else (
+    python -m token_optimizer %*
+)
 '@
     Set-Content -Path "$targetBinDir\guri.cmd" -Value $guriBatContent -Encoding ASCII
     Set-Content -Path "$targetBinDir\opt.cmd" -Value $optBatContent -Encoding ASCII
@@ -782,9 +919,14 @@ python -m token_optimizer %*
     Show-Step -Current 4 -Total $coreTotal -Title "Integracao com PowerShell" -Detail "Adiciona funcoes 'guri', 'guri-salvar' e stack de terminal ao perfil."
     $setupProfileScript = Join-Path $configPath "skills\guri-core\scripts\setup.ps1"
     if (Test-Path $setupProfileScript) {
-        & $setupProfileScript | Out-Null
-        Write-Host "  [OK] Perfil PowerShell atualizado." -ForegroundColor Green
-        Add-SummaryEntry "Essencial: Perfil PS" "OK" "setup.ps1"
+        try {
+            & $setupProfileScript | Out-Null
+            Write-Host "  [OK] Perfil PowerShell atualizado." -ForegroundColor Green
+            Add-SummaryEntry "Essencial: Perfil PS" "OK" "setup.ps1"
+        } catch {
+            Write-Host "  [AVISO] Falha ao atualizar perfil PowerShell: $($_.Exception.Message)" -ForegroundColor Yellow
+            Add-SummaryEntry "Essencial: Perfil PS" "AVISO" $_.Exception.Message
+        }
     } else {
         Write-Host "  [AVISO] setup.ps1 nao encontrado." -ForegroundColor Yellow
         Add-SummaryEntry "Essencial: Perfil PS" "AVISO" "setup.ps1 ausente"
@@ -917,6 +1059,13 @@ Cofre local em Markdown compativel com Obsidian e indexado por busca BM25 (`brai
     }
     if ($selectedPacks -contains "transcricao") {
         Write-Host "  4. WhisperX diarizacao: defina `$env:HF_TOKEN na sessao antes de transcrever." -ForegroundColor Gray
+    }
+    $gitUser = (& git config --global user.name 2>$null)
+    $gitEmail = (& git config --global user.email 2>$null)
+    if ([string]::IsNullOrWhiteSpace($gitUser) -or [string]::IsNullOrWhiteSpace($gitEmail)) {
+        Write-Host "  * Identidade Git pendente (necessaria para 'guri-salvar' e 'sync.bat'):" -ForegroundColor Yellow
+        Write-Host "    git config --global user.name `"Seu Nome`"" -ForegroundColor DarkGray
+        Write-Host "    git config --global user.email `"seu@email.com`"" -ForegroundColor DarkGray
     }
     Write-Host "  * Adicionar pacotes depois: .\instalar_guri.ps1 -Packs kicad,freecad,docs" -ForegroundColor DarkGray
     Write-Host ""

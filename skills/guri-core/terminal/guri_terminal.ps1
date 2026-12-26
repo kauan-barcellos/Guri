@@ -80,27 +80,27 @@ if ((Get-Command fd -ErrorAction SilentlyContinue) -and (Get-Command fzf -ErrorA
 }
 
 # 8. Atalhos das ferramentas do Guri
+function _Invoke-GuriPython {
+    param([string]$ScriptPath, [object[]]$PassArgs)
+    if (Get-Command py -ErrorAction SilentlyContinue) { py -3 $ScriptPath @PassArgs } else { python $ScriptPath @PassArgs }
+}
+
 function guri-hoje {
-    $script = Join-Path $HOME ".gemini\config\skills\guri-core\scripts\morning_panel.py"
-    python $script @args
+    _Invoke-GuriPython (Join-Path $HOME ".gemini\config\skills\guri-core\scripts\morning_panel.py") $args
 }
 
 function guri-horas {
-    $script = Join-Path $HOME ".gemini\config\skills\osis-timesheet-manager\scripts\osis_tracker.py"
-    python $script @args
+    _Invoke-GuriPython (Join-Path $HOME ".gemini\config\skills\osis-timesheet-manager\scripts\osis_tracker.py") $args
 }
 
 function guri-validar {
-    $script = Join-Path $HOME ".gemini\config\skills\guri-core\scripts\validate_repo.py"
-    python $script @args
+    _Invoke-GuriPython (Join-Path $HOME ".gemini\config\skills\guri-core\scripts\validate_repo.py") $args
 }
 
 function guri-qet {
-    $script = Join-Path $HOME ".gemini\config\skills\qelectrotech\scripts\qet_tool.py"
-    python $script @args
+    _Invoke-GuriPython (Join-Path $HOME ".gemini\config\skills\qelectrotech\scripts\qet_tool.py") $args
 }
 
 function guri-drawio {
-    $script = Join-Path $HOME ".gemini\config\skills\drawio\scripts\drawio_tool.py"
-    python $script @args
+    _Invoke-GuriPython (Join-Path $HOME ".gemini\config\skills\drawio\scripts\drawio_tool.py") $args
 }

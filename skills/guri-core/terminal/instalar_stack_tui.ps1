@@ -10,6 +10,7 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+$hasError = $false
 
 function Update-GuriSessionPath {
     $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
@@ -17,23 +18,34 @@ function Update-GuriSessionPath {
     $env:PATH = (@($machinePath, $userPath) | Where-Object { $_ }) -join ";"
 }
 
+function Invoke-GuriPy {
+    param([string[]]$PyArgs)
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3 @PyArgs
+    } else {
+        & python @PyArgs
+    }
+}
+
 # 1. Pacotes Python essenciais do Guri (TUI, graficos e automacao)
 if (-not $SkipPython) {
     $pyOk = $false
     try {
-        $null = & python --version 2>&1
-        if ($LASTEXITCODE -eq 0) { $pyOk = $true }
+        $ver = Invoke-GuriPy @("--version") 2>&1
+        if ($LASTEXITCODE -eq 0 -and "$ver" -match "Python\s+\d+") { $pyOk = $true }
     } catch {}
 
     if ($pyOk) {
         Write-Host "[Guri] Instalando/atualizando pacotes Python base..." -ForegroundColor Cyan
-        & python -m pip install --upgrade --quiet rich textual plotext textual-plotext pyyaml requests python-dotenv
+        Invoke-GuriPy @("-m", "pip", "install", "--upgrade", "--quiet", "rich", "textual", "plotext", "textual-plotext", "pyyaml", "requests", "python-dotenv")
         if ($LASTEXITCODE -eq 0) {
             Write-Host "  [+] Pacotes Python validados (rich, textual, plotext, pyyaml, requests, dotenv)." -ForegroundColor Green
         } else {
+            $hasError = $true
             Write-Host "  [!] Aviso: pip retornou codigo $LASTEXITCODE ao instalar pacotes Python." -ForegroundColor Yellow
         }
     } else {
+        $hasError = $true
         Write-Host "  [!] Python funcional nao detectado; pulando pacotes Python." -ForegroundColor Yellow
     }
 }
@@ -79,6 +91,7 @@ if (-not $SkipCli) {
         if ($installedNow -eq 0 -and $failedNow -eq 0) {
             Write-Host "  [+] Toda a stack CLI moderna ja estava instalada." -ForegroundColor Green
         } elseif ($failedNow -gt 0) {
+            $hasError = $true
             Write-Host "  [!] $failedNow ferramenta(s) da stack CLI falharam na instalacao via WinGet." -ForegroundColor Yellow
         }
     } else {
@@ -95,6 +108,11 @@ if ((Get-Command git -ErrorAction SilentlyContinue) -and (Get-Command delta -Err
     & git config --global delta.line-numbers true 2>$null
     & git config --global merge.conflictStyle zdiff3 2>$null
     Write-Host "  [+] Delta configurado como pager global do Git." -ForegroundColor Green
+}
+
+if ($hasError) {
+    Write-Host "[Guri] Stack finalizada com avisos; revise as mensagens acima." -ForegroundColor Yellow
+    exit 1
 }
 
 Write-Host "[Guri] Stack Visual, CLI e TUI pronta! Abra um novo terminal para ativar o PATH." -ForegroundColor Green

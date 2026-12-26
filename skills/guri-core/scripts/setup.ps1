@@ -65,7 +65,7 @@ function guri {
     # 2. Exibe o banner oficial com a frase do dia
     $bannerScript = "$configPath\skills\guri-core\scripts\banner.py"
     if (Test-Path $bannerScript) {
-        python "$bannerScript"
+        if (Get-Command py -ErrorAction SilentlyContinue) { py -3 "$bannerScript" } else { python "$bannerScript" }
     }
 
     # 3. Executa o assistente com os argumentos passados
@@ -93,7 +93,7 @@ function guri-salvar {
     # 0. Gate obrigatorio de integridade antes de commitar ou subir
     $validator = "$configPath\skills\guri-core\scripts\validate_repo.py"
     if (Test-Path $validator) {
-        python "$validator"
+        if (Get-Command py -ErrorAction SilentlyContinue) { py -3 "$validator" } else { python "$validator" }
         if ($LASTEXITCODE -ne 0) {
             Write-Host "`n[X] Validacao falhou (validate_repo.py). Corrija antes de sincronizar." -ForegroundColor Red
             return
