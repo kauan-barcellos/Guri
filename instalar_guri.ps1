@@ -11,6 +11,8 @@
 #   .\instalar_guri.ps1 -Resume             # retoma pulando etapas ja OK
 # =====================================================================
 
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'SkipCliStack', Justification = 'Usado dentro de Invoke-GuriStep -Body.')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'AgyInstallerSha256', Justification = 'Usado dentro de Invoke-GuriStep -Body.')]
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$RepoUrl = "https://github.com/kauan-barcellos/Guri.git",

@@ -92,6 +92,7 @@ function Get-WingetExitAction {
 }
 
 function Invoke-WithSpinner {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseUsingScopeModifierInNewRunspaces', '', Justification = 'Variaveis entram via param() e -ArgumentList no Start-Job.')]
     param(
         [string]$Label,
         [scriptblock]$Action,
