@@ -59,7 +59,7 @@ jobs:
             Write-Warning 'Nenhum script PowerShell encontrado para analise.'
             exit 0
           }
-          $achados = Invoke-ScriptAnalyzer -Path $arquivos -Severity Error,Warning
+          $achados = @(foreach ($arq in $arquivos) { Invoke-ScriptAnalyzer -Path $arq -Severity Error,Warning })
           if ($achados) {
             $achados | Format-Table -AutoSize RuleName, Severity, ScriptName, Line, Message
           }
