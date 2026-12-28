@@ -1,0 +1,32 @@
+* text=auto eol=lf
+
+# Scripts shell e hooks Git (obrigatorio LF)
+*.sh text eol=lf
+skills/guri-core/hooks/* text eol=lf
+
+# Codigo, configs e docs
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.ps1 text eol=lf
+*.psd1 text eol=lf
+*.xml text eol=lf
+*.wsb text eol=lf
+
+# Scripts Windows cmd/bat
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binarios explicitos
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary

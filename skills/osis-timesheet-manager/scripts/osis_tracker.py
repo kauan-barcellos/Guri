@@ -279,12 +279,13 @@ class OsisClient:
         try:
             with self.opener.open(req, timeout=10) as resp:
                 res_data = resp.read().decode("utf-8", errors="ignore")
+                res_json = None
                 try:
                     res_json = json.loads(res_data)
-                    if res_json.get("error") == 1:
-                        raise Exception("Servidor retornou erro ao adicionar registro.")
-                except Exception:
+                except (json.JSONDecodeError, ValueError):
                     pass
+                if isinstance(res_json, dict) and res_json.get("error") == 1:
+                    return False, f"Servidor retornou erro ao adicionar registro: {res_json}"
             return True, f"Sucesso: {hours} horas reportadas em {date_str} na atividade {act_id}."
         except Exception as e:
             return False, f"Falha ao reportar: {e}"

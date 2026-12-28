@@ -13,19 +13,18 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 def _get_default_cache_path() -> Path:
-    # 1. Prioriza pasta local da própria skill
-    skill_cache = Path(__file__).parent.parent / "cache" / "facts_cache.db"
+    # 1. Mantem o SQLite fora da arvore Git do repositorio
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        base_dir = Path(os.environ["LOCALAPPDATA"]) / "guri" / "cache"
+    else:
+        base_dir = Path.home() / ".cache" / "guri"
     try:
-        skill_cache.parent.mkdir(parents=True, exist_ok=True)
-        # Testa permissão de escrita criando/abrindo
-        test_file = skill_cache.parent / ".perm_check"
-        test_file.touch()
-        test_file.unlink()
-        return skill_cache
-    except Exception:
+        base_dir.mkdir(parents=True, exist_ok=True)
+        return base_dir / "facts_cache.db"
+    except OSError:
         pass
 
-    # 2. Fallback resiliente para TEMP do sistema (sempre acessível na sandbox)
+    # 2. Fallback resiliente para TEMP do sistema (sempre acessivel na sandbox)
     temp_dir = Path(os.environ.get("TEMP", os.environ.get("TMP", "/tmp"))) / "guri_cache"
     temp_dir.mkdir(parents=True, exist_ok=True)
     return temp_dir / "facts_cache.db"

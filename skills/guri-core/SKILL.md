@@ -14,7 +14,6 @@ Este módulo é o coração do assistente **Guri**, responsável pela sua inicia
 ## 🎨 1. O Banner do Terminal (`scripts/banner.py`)
 Ao ser chamado, imprime o banner oficial gaúcho + engenharia embarcada em Truecolor 24-bit com half-blocks Unicode (144 colunas, centro cartunesco: chapéu, `GURI` tricolor e lenço vermelho; laterais nítidas com GPIO/Timers baremetal, PWM 120 kHz, filtro RC, PLC Status, gráfico PID com Setpoint e Osciloscópio senoidal) seguido da saudação `"Buenas, guri!"`.
 * **Regeneração a partir de imagem:** `python scripts/generate_banner_from_image.py` (lê `assets/guri_banner.jpg` por padrão e regenera `scripts/banner.py`).
-* **Atualização do README raiz:** `scripts/update_banner_readme.ps1` copia o banner para `assets/guri_banner.jpg` e substitui o banner antigo no `README.md` raiz.
 
 ---
 

@@ -21,3 +21,23 @@ auth.json
 
 # Configuracao local de MCPs (template em mcp_config.example.json)
 mcp_config.json
+
+# Caches e bancos SQLite locais
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+skills/token-optimization/scripts/cache/
+.perm_check
+
+# Backups locais
+*.bak
+*.bak.*
+
+# Credenciais e chaves locais
+!.env.example
+credentials.json
+token.json
+*.pem
+*.key

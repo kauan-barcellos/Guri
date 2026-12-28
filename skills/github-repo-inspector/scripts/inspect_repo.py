@@ -4,11 +4,22 @@ import shutil
 import tempfile
 import subprocess
 
+def _is_safe_repo_url(repo_url: str) -> bool:
+    if not repo_url or repo_url.startswith("-"):
+        return False
+    return repo_url.startswith(("https://", "git@github.com:"))
+
 def inspect_repository(repo_url, target_dirs=None, output_file='repo_summary.md'):
+    if not _is_safe_repo_url(repo_url):
+        print(f"[repo-inspector] URL rejeitada por seguranca (use https:// ou git@github.com:): {repo_url}")
+        return
     temp_dir = tempfile.mkdtemp(prefix='guri_repo_')
     print(f"[repo-inspector] Clonando superficialmente {repo_url}...")
     try:
-        subprocess.check_call(['git', 'clone', '--depth', '1', repo_url, temp_dir], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.check_call(
+            ['git', 'clone', '--depth', '1', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '--', repo_url, temp_dir],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
     except Exception as e:
         print(f"[repo-inspector] Erro ao clonar repositorio: {e}")
         shutil.rmtree(temp_dir, ignore_errors=True)
