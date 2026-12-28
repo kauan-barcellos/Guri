@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 # =====================================================================
 # GURI - Instalador da Stack Visual, CLI e TUI (Windows)
 # Reaproveita skills/guri-core/installer/packages.ps1 quando disponivel

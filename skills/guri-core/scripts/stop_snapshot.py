@@ -146,6 +146,12 @@ def process_stop_event(payload: dict[str, object], force: bool = False) -> dict[
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     last_input = str(payload.get("lastUserInput") or "").strip().replace("\n", " ")
+    import re as _re
+    last_input = _re.sub(
+        r"(?i)(hf_[A-Za-z0-9]{10,}|ghp_[A-Za-z0-9]{10,}|sk-[A-Za-z0-9\-]{10,}|AIza[0-9A-Za-z\-_]{10,}|Bearer\s+\S+|(?:password|token|secret)\s*[:=]\s*\S+)",
+        "[REDACTED]",
+        last_input,
+    )
     if len(last_input) > 160:
         last_input = last_input[:157] + "..."
 

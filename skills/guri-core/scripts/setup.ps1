@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 # =====================================================================
 # Script de Instalacao e Configuracao do GURI no PowerShell
 # Uso:
@@ -55,8 +55,12 @@ function guri {
                 foreach ($l in $logs) {
                     Write-Host "    -> $l" -ForegroundColor Cyan
                 }
-                git -C "$configPath" pull --quiet origin main 2>$null
-                Write-Host "[+] Cerebro do Guri sincronizado com sucesso!`n" -ForegroundColor Green
+                git -C "$configPath" pull --ff-only --quiet origin main 2>$null
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Host "[+] Cerebro do Guri sincronizado com sucesso!`n" -ForegroundColor Green
+                } else {
+                    Write-Host "[!] Nao foi possivel sincronizar automaticamente (verifique divergencia/rede).`n" -ForegroundColor Yellow
+                }
             } elseif ($commitsAfrente -and [int]$commitsAfrente -gt 0) {
                 Write-Host "`n[i] $guriUser, esta maquina tem $commitsAfrente commit(s) local(is) pendente(s) de envio para o GitHub." -ForegroundColor DarkYellow
                 Write-Host "    Use 'guri-salvar' quando quiser subir suas alteracoes.`n" -ForegroundColor Gray
@@ -108,12 +112,16 @@ function guri-salvar {
     # 1. Fetch para garantir estado atualizado das referencias remotas
     git -C "$configPath" fetch origin main --quiet 2>$null
 
-    # 2. Stage e commit de alteracoes de arquivos locais
-    git -C "$configPath" add -A
-    $status = git -C "$configPath" status --porcelain
+    # 2. Stage apenas arquivos rastreados modificados (evita commitar .db/.env novos por acidente)
+    git -C "$configPath" add -u
+    $status = git -C "$configPath" diff --cached --name-only
     if ($status) {
         $dataHora = Get-Date -Format "dd/MM/yyyy HH:mm"
         git -C "$configPath" commit -m "$mensagem ($dataHora)" --quiet
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "`n[X] Commit falhou (codigo $LASTEXITCODE)." -ForegroundColor Red
+            return
+        }
         Write-Host "[+] Alteracoes locais commitadas: $mensagem" -ForegroundColor Green
     }
 
@@ -122,6 +130,10 @@ function guri-salvar {
     if ($pendentes -and [int]$pendentes -gt 0) {
         Write-Host "[*] Enviando $pendentes commit(s) pendente(s) para o GitHub..." -ForegroundColor Yellow
         git -C "$configPath" push origin main --quiet
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "`n[X] Push falhou (codigo $LASTEXITCODE)." -ForegroundColor Red
+            return
+        }
     }
 
     # 4. Auditoria final de integridade: compara hashes exatos

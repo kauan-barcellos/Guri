@@ -137,7 +137,7 @@ sync.bat [mensagem]                       # Commita e sincroniza com o repositor
 
 | Recurso | Descrição |
 | :--- | :--- |
-| **FreeCAD MCP (Bancada 3D)** | Modelagem paramétrica passo a passo em `PartDesign` conectada via servidor MCP (`mcp_config.json`, porta `9875`) ou via [tools/guri_cad.py](tools/guri_cad.py), mantendo arquivos nativos `.FCStd` e pranchas TechDraw. |
+| **FreeCAD MCP (Bancada 3D)** | Modelagem paramétrica passo a passo em `PartDesign` conectada via servidor MCP (`mcp_config.json`, gerado a partir de `mcp_config.example.json`, porta `9875`) ou via [tools/guri_cad.py](tools/guri_cad.py), mantendo arquivos nativos `.FCStd` e pranchas TechDraw. |
 | **[tools/gdocs.py](tools/README.md)** | Cliente CLI para leitura e edição de documentos no Google Docs/Drive. |
 | **[tools/guri_cad.py](tools/README.md)** | Cliente RPC e fallback headless (`FreeCADCmd.exe`) para FreeCAD. |
 | **[tools/skill_router.py](tools/README.md)** | Roteador SQLite FTS5 por área/função para consultar sob demanda o acervo externo de 1.700+ skills (`~/.agents/skills_vault`). |
@@ -170,7 +170,7 @@ irm https://raw.githubusercontent.com/kauan-barcellos/Guri/main/instalar_guri.ps
 3. **Comandos globais:** instala os wrappers `guri` e `opt` no PATH do usuário.
 4. **Perfil do PowerShell:** injeta as funções `guri` e `guri-salvar` e integra `guri_terminal.ps1` (Starship, Zoxide, fzf e atalhos `guri-*`) no `$PROFILE`.
 5. **Stack Python, CLI moderna e Delta:** instala/atualiza bibliotecas TUI (`rich`, `textual`, `plotext`, `pyyaml`, `requests`, `dotenv`), as 13 ferramentas CLI via WinGet (`rg`, `fd`, `bat`, `eza`, `glow`, `gum`, `delta`, `gh`, `lazygit`, `starship`, `zoxide`, `fzf`, `uv`) e configura o `delta` como pager global do Git.
-6. **Bancada 3D e FreeCAD MCP:** detecta o FreeCAD, adiciona ao PATH, instala o addon `FreeCADMCP`, ativa o auto-start do servidor RPC (porta `9875`) e registra o servidor no `mcp_config.json` com `uvx` dinâmico.
+6. **Bancada 3D e FreeCAD MCP:** detecta o FreeCAD, adiciona ao PATH, instala o addon `FreeCADMCP`, ativa o auto-start do servidor RPC (porta `9875`) e registra o servidor no `mcp_config.json` local (template em `mcp_config.example.json`) com `uvx` dinâmico.
 7. **Segundo Cérebro local:** inicializa `$HOME\Segundo_Cerebro` (ou `$env:SEGUNDO_CEREBRO_DIR`) com as 8 pastas padrão e arquivos-semente de `CLAUDE.md` e `Memoria/` sem sobrescrever notas existentes.
 8. **Validação imediata:** executa o banner oficial e roda `validate_repo.py` para confirmar integridade do repositório.
 

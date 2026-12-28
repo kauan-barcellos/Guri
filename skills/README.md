@@ -1,9 +1,9 @@
 **[Guri](../README.md)** > **Skills**
 
-# Catálogo de Habilidades Modulares (91 Skills)
+# Catálogo de Habilidades Modulares (52 Core + Acervo Vault)
 
 > [!NOTE]
-> Todas as habilidades abaixo seguem o padrão operacional `SKILL.md`, contendo instruções determinísticas, parâmetros e regras acionadas autonomamente pelo assistente ou via orquestrador.
+> Este repositório mantém **52 skills core ativas** em `skills/*/SKILL.md` (conferidas por `validate_repo.py`). As demais entradas listadas historicamente abaixo foram migradas para o acervo externo (`~/.agents/skills_vault`), consultável sob demanda via `tools/skill_router.py`.
 
 ---
 

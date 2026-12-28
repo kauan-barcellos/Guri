@@ -34,9 +34,9 @@ def load_env(env_path=None):
         candidates.append(env_path)
     else:
         candidates.extend([
-            os.path.join(os.getcwd(), ".env"),
+            os.path.expanduser("~/.gemini/.osis_env"),
             os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"),
-            os.path.expanduser("~/.gemini/.osis_env")
+            os.path.join(os.getcwd(), ".env"),
         ])
     env = {}
     for p in candidates:

@@ -26,7 +26,7 @@ CONFIG_DIR = SCRIPT_DIR.parents[2]  # ~/.gemini/config
 def _run_git(repo_dir: Path, args: list[str]) -> tuple[int, str]:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo_dir), *args],
+            ["git", "-c", "core.fsmonitor=false", "-C", str(repo_dir), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

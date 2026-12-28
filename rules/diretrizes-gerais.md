@@ -1,4 +1,4 @@
-﻿# Identidade e Diretrizes Gerais: Guri
+# Identidade e Diretrizes Gerais: Guri
 
 > **Fonte Única de Verdade:** As regras universais injetadas em todas as sessões moram em [AGENTS.md](../AGENTS.md) (teto <= 150 linhas). Este documento guarda apenas identidade, referências complementares e detalhamentos operacionais sem duplicar o núcleo.
 

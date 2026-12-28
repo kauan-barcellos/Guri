@@ -28,13 +28,15 @@ if hasattr(sys.stdout, "reconfigure"):
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 CONFIG_DIR = SCRIPT_DIR.parents[2]  # ~/.gemini/config
-FORBIDDEN_PATTERNS = ("__pycache__", ".pyc", ".bak", ".tmp", "thumbs.db", ".ds_store")
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from validate_repo import is_forbidden_path  # noqa: E402
 
 
 def run_git(repo_dir: Path, args: list[str], timeout: int = 10) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo_dir), *args],
+            ["git", "-c", "core.fsmonitor=false", "-C", str(repo_dir), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -67,13 +69,9 @@ def parse_porcelain_paths(porcelain_output: str) -> list[str]:
 def validate_changed_files(repo_dir: Path, rel_paths: list[str]) -> list[str]:
     errors: list[str] = []
     for rel in rel_paths:
-        low = rel.lower()
-        base = os.path.basename(low)
-        if base == ".env" or (base.endswith(".env") and not base.endswith(".env.example")):
-            errors.append(f"Credencial bloqueada: {rel}")
-            continue
-        if any(pat in low for pat in FORBIDDEN_PATTERNS):
-            errors.append(f"Arquivo temporario/cache bloqueado: {rel}")
+        reason = is_forbidden_path(rel)
+        if reason:
+            errors.append(f"Bloqueado ({reason}): {rel}")
             continue
         if rel.endswith(".py"):
             full = repo_dir / rel
