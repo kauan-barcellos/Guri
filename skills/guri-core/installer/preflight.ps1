@@ -38,7 +38,7 @@ function Disable-WindowsStorePythonAliases {
         try {
             $verOut = & $stubPath --version 2>&1
             $isRealPython = ($LASTEXITCODE -eq 0 -and "$verOut" -match "Python\s+\d+")
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "stub Python: $m" }
         if ($isRealPython) { continue }
         if ($DryRun) {
             Write-Host "  [WHATIF] Removeria alias falso da Microsoft Store: $stubPath" -ForegroundColor DarkGray
@@ -82,7 +82,7 @@ function Ensure-PythonInPath {
         try {
             $cand = (& py -3 -c "import sys; print(sys.executable)" 2>$null | Select-Object -First 1)
             if ($cand -and (Test-Path -LiteralPath $cand.Trim())) { $pyExe = $cand.Trim() }
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "py -3 lookup: $m" }
     }
     if (-not $pyExe) {
         $localApp = if (Test-Path Env:LOCALAPPDATA) { [string]$env:LOCALAPPDATA } else { Join-Path $HOME "AppData\Local" }
@@ -131,7 +131,7 @@ function Invoke-GuriPreflight {
         if ($pending -and $pending.PSObject.Properties["PendingFileRenameOperations"] -and $pending.PendingFileRenameOperations) {
             $warnings += @{ Msg = "Reboot pendente detectado (PendingFileRenameOperations)."; Fix = "Reinicie o Windows se algum instalador falhar." }
         }
-    } catch {}
+    } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "PendingFileRenameOperations: $m" }
     $profileCandidate = if ($PROFILE) { [string]$PROFILE } else { "" }
     if ($profileCandidate -match "OneDrive") {
         $warnings += @{ Msg = "Perfil do PowerShell dentro do OneDrive ($profileCandidate)."; Fix = "Pause o sync do OneDrive se houver erro de arquivo travado." }
@@ -141,7 +141,7 @@ function Invoke-GuriPreflight {
         if (-not $lp -or -not $lp.PSObject.Properties["LongPathsEnabled"] -or [int]$lp.LongPathsEnabled -ne 1) {
             $warnings += @{ Msg = "LongPathsEnabled desativado no Windows; Git usara core.longpaths=true."; Fix = "Opcional: habilite LongPathsEnabled=1 como admin." }
         }
-    } catch {}
+    } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "LongPathsEnabled: $m" }
 
     if ($warnings.Count -gt 0) {
         Write-Host "  [PREFLIGHT] Pontos de atencao detectados:" -ForegroundColor Yellow

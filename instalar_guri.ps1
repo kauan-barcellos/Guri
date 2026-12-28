@@ -14,6 +14,8 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$RepoUrl = "https://github.com/kauan-barcellos/Guri.git",
+    [string]$ZipUrl = "",
+    [string]$Branch = "main",
     [switch]$SkipCliStack,
     [switch]$SkipPreflight,
     [switch]$Resume,
@@ -33,26 +35,85 @@ $script:LockMutex = $null
 $script:Ctx = $null
 
 function _Bootstrap-GuriModules {
-    param([string]$ConfigPath, [string]$Url)
+    param([string]$ConfigPath, [string]$Url, [string]$ArchiveUrl = "", [string]$Ref = "main")
     $modOrder = @("core.ps1", "ui.ps1", "packages.ps1", "preflight.ps1", "packs.ps1")
     $roots = @()
-    if ($PSScriptRoot) { $roots += (Join-Path $PSScriptRoot "skills\guri-core\installer") }
+    if (-not [string]::IsNullOrWhiteSpace($PSScriptRoot)) { $roots += (Join-Path $PSScriptRoot "skills\guri-core\installer") }
     $roots += (Join-Path $ConfigPath "skills\guri-core\installer")
 
     $modDir = $roots | Where-Object { Test-Path -LiteralPath (Join-Path $_ "core.ps1") } | Select-Object -First 1
     if (-not $modDir) {
-        if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-            throw "Git ausente para baixar os modulos do Guri. Instale: winget install --id Git.Git -e"
-        }
         if (-not (Test-Path -LiteralPath $ConfigPath)) { New-Item -ItemType Directory -Path $ConfigPath -Force | Out-Null }
-        & git -C $ConfigPath init --quiet
-        & git -C $ConfigPath config core.longpaths true 2>$null
-        & git -C $ConfigPath remote add origin $Url 2>$null
-        & git -C $ConfigPath fetch origin main --quiet
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao baixar modulos de $Url (codigo $LASTEXITCODE)." }
-        & git -C $ConfigPath checkout -f -B main origin/main --quiet
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao extrair branch main (codigo $LASTEXITCODE)." }
-        $modDir = Join-Path $ConfigPath "skills\guri-core\installer"
+        if (Get-Command git -ErrorAction SilentlyContinue) {
+            & git -C $ConfigPath init --quiet
+            & git -C $ConfigPath config core.longpaths true 2>$null
+            & git -C $ConfigPath remote add origin $Url 2>$null
+            & git -C $ConfigPath fetch origin $Ref --quiet
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao baixar modulos de $Url (codigo $LASTEXITCODE)." }
+            & git -C $ConfigPath checkout -f -B $Ref "origin/$Ref" --quiet
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao extrair branch $Ref (codigo $LASTEXITCODE)." }
+            $modDir = Join-Path $ConfigPath "skills\guri-core\installer"
+        } elseif (-not (Test-Path -LiteralPath (Join-Path $ConfigPath ".git"))) {
+            $derivedZip = $ArchiveUrl
+            if ([string]::IsNullOrWhiteSpace($derivedZip)) {
+                $cleanUrl = $Url.TrimEnd('/') -replace '\.git$', ''
+                if ($cleanUrl -match '^https://github\.com/([^/]+/[^/]+)$') {
+                    $escRef = (($Ref -split '/') | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+                    $derivedZip = "https://github.com/$($Matches[1])/archive/refs/heads/$escRef.zip"
+                } else {
+                    throw "Git ausente e RepoUrl nao e GitHub padrao. Instale Git (winget install --id Git.Git -e) ou passe -ZipUrl."
+                }
+            }
+            $tmpRoot = $null
+            $prevProg = $ProgressPreference
+            try {
+                $ProgressPreference = 'SilentlyContinue'
+                $tmpRoot = Join-Path $env:TEMP ("guri_boot_" + [Guid]::NewGuid().ToString("N"))
+                $zipFile = Join-Path $tmpRoot "guri.zip"
+                $stageDir = Join-Path $tmpRoot "stage"
+                New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+                Invoke-WebRequest -Uri $derivedZip -UseBasicParsing -TimeoutSec 60 -OutFile $zipFile -ErrorAction Stop
+                if (-not (Test-Path -LiteralPath $zipFile) -or (Get-Item -LiteralPath $zipFile).Length -lt 1024) {
+                    throw "ZIP de bootstrap vazio ou truncado: $derivedZip"
+                }
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                $stageFull = ([System.IO.Path]::GetFullPath($stageDir)).TrimEnd('\') + '\'
+                $archive = [System.IO.Compression.ZipFile]::OpenRead($zipFile)
+                try {
+                    foreach ($entry in $archive.Entries) {
+                        $norm = $entry.FullName -replace '\\', '/'
+                        if (-not $entry.Name -or $norm.EndsWith('/')) { continue }
+                        if ($norm -match '^[^/]+/skills/guri-core/installer/([^/]+)$') {
+                            $fileName = $Matches[1]
+                            $destPath = [System.IO.Path]::GetFullPath((Join-Path $stageDir $fileName))
+                            if (-not $destPath.StartsWith($stageFull, [StringComparison]::OrdinalIgnoreCase)) {
+                                throw "Entrada ZIP insegura detectada (Zip Slip): $norm"
+                            }
+                            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $destPath, $true)
+                        }
+                    }
+                } finally {
+                    $archive.Dispose()
+                }
+                foreach ($m in $modOrder) {
+                    $sp = Join-Path $stageDir $m
+                    if (-not (Test-Path -LiteralPath $sp)) { throw "Modulo obrigatorio ausente no ZIP: $m" }
+                    $tok = $null; $err = $null
+                    $null = [System.Management.Automation.Language.Parser]::ParseFile($sp, [ref]$tok, [ref]$err)
+                    if ($err -and $err.Count -gt 0) { throw "Erro AST no modulo $m do ZIP: $($err[0].Message)" }
+                }
+                $modDir = Join-Path $ConfigPath "skills\guri-core\installer"
+                if (-not (Test-Path -LiteralPath $modDir)) { New-Item -ItemType Directory -Path $modDir -Force | Out-Null }
+                Copy-Item -Path (Join-Path $stageDir "*") -Destination $modDir -Force
+            } finally {
+                $ProgressPreference = $prevProg
+                if ($tmpRoot -and (Test-Path -LiteralPath $tmpRoot)) {
+                    Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            }
+        } else {
+            throw "Git ausente em instalacao existente com .git. Instale: winget install --id Git.Git -e"
+        }
     }
     foreach ($m in $modOrder) {
         $mp = Join-Path $modDir $m
@@ -84,7 +145,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     $homeDir = if ($HOME) { [string]$HOME } else { [Environment]::GetFolderPath("UserProfile") }
     $configPath = Join-Path $homeDir ".gemini\config"
-    $script:ModDir = _Bootstrap-GuriModules -ConfigPath $configPath -Url $RepoUrl
+    $script:ModDir = _Bootstrap-GuriModules -ConfigPath $configPath -Url $RepoUrl -ArchiveUrl $ZipUrl -Ref $Branch
     foreach ($m in @("core.ps1", "ui.ps1", "packages.ps1", "preflight.ps1", "packs.ps1")) {
         . (Join-Path $script:ModDir $m)
     }

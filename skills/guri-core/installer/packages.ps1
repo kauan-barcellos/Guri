@@ -7,15 +7,67 @@ function Update-SessionPath {
     $env:PATH = (@($machinePath, $userPath) | Where-Object { $_ }) -join ";"
 }
 
+function Normalize-GuriPathEntry {
+    param([string]$RawPath)
+    if ([string]::IsNullOrWhiteSpace($RawPath)) { return "" }
+    $clean = $RawPath.Trim().Trim('"')
+    $expanded = [Environment]::ExpandEnvironmentVariables($clean)
+    if ($expanded -match '^[A-Za-z]:\\?$') { return ($expanded.Substring(0, 2) + '\') }
+    return $expanded.TrimEnd('\')
+}
+
+function Send-GuriEnvironmentChange {
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { return }
+    try {
+        if (-not ('Guri.Win32Env' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace Guri {
+    public static class Win32Env {
+        [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        public static extern IntPtr SendMessageTimeout(
+            IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam,
+            uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+    }
+}
+'@ -ErrorAction Stop
+        }
+        $res = [UIntPtr]::Zero
+        $ret = [Guri.Win32Env]::SendMessageTimeout([IntPtr]0xffff, 0x001A, [UIntPtr]::Zero, "Environment", 0x0002, 2000, [ref]$res)
+        if ($ret -eq [IntPtr]::Zero) { Write-Verbose "WM_SETTINGCHANGE retornou zero." }
+    } catch {
+        $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+        Write-Verbose "WM_SETTINGCHANGE falhou: $m"
+    }
+}
+
 function Add-UserPathEntry {
     param([string]$Entry)
-    if (-not $Entry) { return }
-    $raw = [Environment]::GetEnvironmentVariable("Path", "User")
-    $parts = @($raw -split ';' | Where-Object { $_ })
-    if ($parts -notcontains $Entry) {
-        $parts += $Entry
-        [Environment]::SetEnvironmentVariable("Path", ($parts -join ';'), "User")
-        Update-SessionPath
+    if ([string]::IsNullOrWhiteSpace($Entry)) { return }
+    $key = $null
+    try {
+        $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
+        $raw = [string]$key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        $parts = @($raw -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        $normNew = Normalize-GuriPathEntry -RawPath $Entry
+        $exists = $false
+        foreach ($p in $parts) {
+            if ([string]::Equals((Normalize-GuriPathEntry -RawPath $p), $normNew, [StringComparison]::OrdinalIgnoreCase)) {
+                $exists = $true
+                break
+            }
+        }
+        if (-not $exists) {
+            $cleanEntry = $Entry.Trim().Trim('"')
+            if ($cleanEntry -notmatch '^[A-Za-z]:\\?$') { $cleanEntry = $cleanEntry.TrimEnd('\') }
+            $parts += $cleanEntry
+            $key.SetValue('Path', ($parts -join ';'), [Microsoft.Win32.RegistryValueKind]::ExpandString)
+            Update-SessionPath
+            Send-GuriEnvironmentChange
+        }
+    } finally {
+        if ($null -ne $key) { $key.Dispose() }
     }
 }
 
@@ -108,7 +160,10 @@ function Invoke-WithSpinner {
         $jobResult = Receive-Job -Job $job -ErrorAction SilentlyContinue | Select-Object -Last 1
     } finally {
         if ($job.State -eq "Running" -or $job.State -eq "NotStarted") {
-            try { Stop-Job -Job $job -ErrorAction SilentlyContinue } catch {}
+            try { Stop-Job -Job $job -ErrorAction SilentlyContinue } catch {
+                $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+                Write-Verbose "Stop-Job: $m"
+            }
         }
         Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
     }
@@ -135,7 +190,10 @@ function Repair-GuriWinget {
         Start-Sleep -Seconds 2
         Update-SessionPath
         if (Get-Command winget -ErrorAction SilentlyContinue) { return $true }
-    } catch {}
+    } catch {
+        $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+        Write-Verbose "Add-AppxPackage WinGet: $m"
+    }
     try {
         if (-not (Get-Module -ListAvailable -Name Microsoft.WinGet.Client)) {
             if (-not (Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue)) {

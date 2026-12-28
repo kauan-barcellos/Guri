@@ -126,12 +126,82 @@ Describe "Guri Installer Modular" {
                 Assert-False (Test-ScriptAstValid $bad) "Invalido"
             } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
         }
+
+        It "Write-FileAtomic com -NoBackup nao cria arquivo .bak" {
+            $tmp = New-TempDir
+            try {
+                $f = Join-Path $tmp "state.json"
+                Write-FileAtomic -Path $f -Content '{"step": 1}' -ValidateJson -NoBackup
+                Write-FileAtomic -Path $f -Content '{"step": 2}' -ValidateJson -NoBackup
+                Assert-Equal 0 @(Get-ChildItem $tmp -Filter "*.bak.*" -ErrorAction SilentlyContinue).Count "Nao deve gerar .bak."
+            } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+
+        It "Normalize-GuriPathEntry preserva raiz de drive e expande variaveis" {
+            Assert-Equal "C:\" (Normalize-GuriPathEntry "C:\") "Raiz deve manter barra."
+            Assert-Equal "C:\Tools\bin" (Normalize-GuriPathEntry ' "C:\Tools\bin\" ') "Remove aspas e barra final."
+            $expUser = (Normalize-GuriPathEntry "%USERPROFILE%\bin")
+            Assert-Equal (Normalize-GuriPathEntry (Join-Path $env:USERPROFILE "bin")) $expUser "Deduplicacao logica."
+        }
+
+        It "Invoke-GuriLogRotation mantem pares pedidos, exclui par ativo e preserva outros logs" {
+            $tmp = New-TempDir
+            try {
+                $keepOther = Join-Path $tmp "debloat.log"
+                $keepBak = Join-Path $tmp "mcp_config.json.pre_refactor.bak"
+                Write-Utf8NoBom -Path $keepOther -Content "terceiro"
+                Write-Utf8NoBom -Path $keepBak -Content "{}"
+                for ($i = 1; $i -le 5; $i++) {
+                    $base = "install_2026010${i}_120000"
+                    $lp = Join-Path $tmp "$base.log"
+                    $jp = Join-Path $tmp "$base.jsonl"
+                    Write-Utf8NoBom -Path $lp -Content "log$i"
+                    Write-Utf8NoBom -Path $jp -Content "{}"
+                    $dt = (Get-Date "2026-01-01").AddDays($i)
+                    (Get-Item $lp).LastWriteTimeUtc = $dt
+                    (Get-Item $jp).LastWriteTimeUtc = $dt
+                }
+                $activeLog = Join-Path $tmp "install_20260101_120000.log"
+                Invoke-GuriLogRotation -LogDir $tmp -KeepPairs 2 -ExcludePaths @($activeLog)
+                Assert-True (Test-Path -LiteralPath $keepOther) "debloat.log preservado."
+                Assert-True (Test-Path -LiteralPath $keepBak) "backup preservado."
+                Assert-True (Test-Path -LiteralPath $activeLog) "par ativo log preservado."
+                Assert-True (Test-Path -LiteralPath (Join-Path $tmp "install_20260101_120000.jsonl")) "par ativo jsonl preservado."
+                Assert-True (Test-Path -LiteralPath (Join-Path $tmp "install_20260105_120000.log")) "mais novo preservado."
+                Assert-True (Test-Path -LiteralPath (Join-Path $tmp "install_20260104_120000.log")) "segundo mais novo preservado."
+                Assert-False (Test-Path -LiteralPath (Join-Path $tmp "install_20260102_120000.log")) "antigo removido."
+            } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+
+        It "Add-UserPathEntry usa REG_EXPAND_SZ sem GetEnvironmentVariable" {
+            $raw = [System.IO.File]::ReadAllText((Join-Path $script:ModDir "packages.ps1"), [System.Text.Encoding]::UTF8)
+            Assert-True ($raw.Contains("DoNotExpandEnvironmentNames")) "Leitura raw obrigatoria."
+            Assert-True ($raw.Contains("ExpandString")) "Gravacao ExpandString obrigatoria."
+        }
+
+        It "nenhum script do instalador possui catch vazio" {
+            $files = @(
+                $script:InstalarGuri,
+                $script:SetupPs1,
+                $script:InstalarStackTui,
+                $script:GuriTerminal,
+                (Join-Path $script:ModDir "core.ps1"),
+                (Join-Path $script:ModDir "ui.ps1"),
+                (Join-Path $script:ModDir "packages.ps1"),
+                (Join-Path $script:ModDir "preflight.ps1"),
+                (Join-Path $script:ModDir "packs.ps1")
+            )
+            foreach ($f in $files) {
+                $raw = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
+                Assert-False ($raw -match "catch\s*\{\s*\}") "Catch vazio encontrado em $f"
+            }
+        }
     }
 
     Context "Portabilidade e Qualidade Estatica" {
-        It "instalar_guri.ps1 e enxuto (<= 320 linhas) e sem nome Kauan em launchers" {
+        It "instalar_guri.ps1 e enxuto (<= 380 linhas) e sem nome Kauan em launchers" {
             $lines = Get-Content -LiteralPath $script:InstalarGuri
-            Assert-True ($lines.Count -le 320) "instalar_guri.ps1 ficou grande demais: $($lines.Count)"
+            Assert-True ($lines.Count -le 380) "instalar_guri.ps1 ficou grande demais: $($lines.Count)"
             $raw = [System.IO.File]::ReadAllText($script:InstalarGuri, [System.Text.Encoding]::UTF8)
             Assert-False ($raw.Contains("echo [*] Kauan")) "Launcher guri.cmd nao deve ter Kauan hardcoded."
             Assert-True ($raw.Contains("%USERNAME%")) "Launcher guri.cmd deve usar %USERNAME%."

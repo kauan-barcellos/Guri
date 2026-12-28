@@ -296,7 +296,7 @@ function Install-PackFreeCAD {
                 $existing | Add-Member -MemberType NoteProperty -Name "auto_start_rpc" -Value $true -Force
                 $settingsObj = $existing
             }
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "freecad_mcp_settings.json: $m" }
     }
     Write-FileAtomic -Path $mcpSettingsFile -Content (($settingsObj | ConvertTo-Json -Depth 5) + "`n") -ValidateJson
     $ok = Set-McpServerConfig -ConfigDir $ConfigDir -Name "freecad" -ServerObj ([PSCustomObject]@{

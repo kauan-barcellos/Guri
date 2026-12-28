@@ -61,7 +61,7 @@ function guri {
                 Write-Host "`n[i] $guriUser, esta maquina tem $commitsAfrente commit(s) local(is) pendente(s) de envio para o GitHub." -ForegroundColor DarkYellow
                 Write-Host "    Use 'guri-salvar' quando quiser subir suas alteracoes.`n" -ForegroundColor Gray
             }
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "guri auto-sync: $m" }
     }
 
     # 2. Exibe o banner oficial com a frase do dia

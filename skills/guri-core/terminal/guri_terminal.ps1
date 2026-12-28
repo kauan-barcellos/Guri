@@ -5,22 +5,30 @@
 
 $guriTerminalDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
+function _Invoke-GuriShellInit {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingInvokeExpression', '', Justification = 'Avalia saida oficial de inicializacao de starship, zoxide e atuin.')]
+    param([string]$ScriptText)
+    if (-not [string]::IsNullOrWhiteSpace($ScriptText)) {
+        Invoke-Expression $ScriptText
+    }
+}
+
 # 1. Starship (Prompt moderno com tema Guri, ignorado em terminais dumb/headless)
 if ((Get-Command starship -ErrorAction SilentlyContinue) -and ($env:TERM -ne "dumb")) {
     $env:STARSHIP_CONFIG = Join-Path $guriTerminalDir "starship.toml"
-    Invoke-Expression (& starship init powershell)
+    _Invoke-GuriShellInit ((& starship init powershell) | Out-String)
 }
 
 # 2. Zoxide (cd inteligente: use 'z pasta' ou 'zi' interativo)
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
-    Invoke-Expression (& { (zoxide init powershell | Out-String) })
+    _Invoke-GuriShellInit ((& zoxide init powershell) | Out-String)
 }
 
 # 3. Atuin (Historico SQLite turbinado no Ctrl+R, apenas em terminal interativo com PSReadLine)
 if ((Get-Command atuin -ErrorAction SilentlyContinue) -and ($env:TERM -ne "dumb") -and (Get-Module PSReadLine)) {
     try {
-        Invoke-Expression (& { (atuin init powershell | Out-String) })
-    } catch {}
+        _Invoke-GuriShellInit ((& atuin init powershell) | Out-String)
+    } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "Atuin init: $m" }
 }
 
 # 4. fzf + fd + bat (Busca fuzzy com preview colorido)

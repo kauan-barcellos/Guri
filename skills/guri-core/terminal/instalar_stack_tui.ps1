@@ -70,7 +70,7 @@ if (-not $SkipPython) {
     try {
         $ver = Invoke-GuriPy @("--version") 2>&1
         if ($LASTEXITCODE -eq 0 -and "$ver" -match "Python\s+\d+") { $pyOk = $true }
-    } catch {}
+    } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "Python version check: $m" }
 
     if ($pyOk) {
         Write-Host "[Guri] Instalando/validando pacotes Python base..." -ForegroundColor Cyan

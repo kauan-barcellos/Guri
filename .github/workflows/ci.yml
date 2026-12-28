@@ -9,10 +9,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
       - run: python skills/guri-core/scripts/validate_repo.py
@@ -20,10 +20,10 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -31,7 +31,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout do repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Instalar PSScriptAnalyzer e Pester >= 5
         shell: pwsh
@@ -39,6 +39,27 @@ jobs:
           Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
           Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
           Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Validar AST em Windows PowerShell 5.1 e PowerShell 7
+        shell: pwsh
+        run: |
+          $alvos = @(
+            'instalar_guri.ps1',
+            'skills/guri-core/scripts/*.ps1',
+            'skills/guri-core/installer/*.ps1',
+            'skills/guri-core/terminal/*.ps1',
+            'tools/*.ps1'
+          )
+          $arquivos = @(foreach ($p in $alvos) { if (Test-Path -Path $p) { Get-Item -Path $p | Select-Object -ExpandProperty FullName } })
+          foreach ($arq in $arquivos) {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($arq, [ref]$t, [ref]$e)
+            if ($e -and $e.Count -gt 0) { Write-Error "AST PS7 erro em $arq : $($e[0].Message)"; exit 1 }
+          }
+          $ps51Check = '$files = $args; foreach ($f in $files) { $t=$null; $e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($f,[ref]$t,[ref]$e); if ($e -and $e.Count -gt 0) { Write-Error "AST PS5.1 erro em $f : $($e[0].Message)"; exit 1 } }; Write-Host "AST PS5.1 OK ($($files.Count) arquivos)"'
+          & powershell.exe -NoProfile -NonInteractive -Command $ps51Check @arquivos
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "AST PS7 OK ($($arquivos.Count) arquivos)"
 
       - name: Analisar scripts PowerShell (PSScriptAnalyzer)
         shell: pwsh
@@ -50,33 +71,19 @@ jobs:
             'skills/guri-core/terminal/*.ps1',
             'tools/*.ps1'
           )
-          $arquivos = foreach ($padrao in $alvos) {
-            if (Test-Path -Path $padrao) {
-              Get-Item -Path $padrao | Select-Object -ExpandProperty FullName
-            }
-          }
-          if (-not $arquivos) {
-            Write-Warning 'Nenhum script PowerShell encontrado para analise.'
-            exit 0
-          }
-          $achados = @(foreach ($arq in $arquivos) { Invoke-ScriptAnalyzer -Path $arq -Severity Error,Warning })
-          if ($achados) {
+          $arquivos = @(foreach ($padrao in $alvos) { if (Test-Path -Path $padrao) { Get-Item -Path $padrao | Select-Object -ExpandProperty FullName } })
+          $achados = @(foreach ($arq in $arquivos) { Invoke-ScriptAnalyzer -Path $arq -Settings ./PSScriptAnalyzerSettings.psd1 })
+          if ($achados.Count -gt 0) {
             $achados | Format-Table -AutoSize RuleName, Severity, ScriptName, Line, Message
-          }
-          $erros = @($achados | Where-Object { $_.Severity -eq 'Error' })
-          if ($erros.Count -gt 0) {
-            Write-Error "PSScriptAnalyzer encontrou $($erros.Count) erro(s)."
+            Write-Error "PSScriptAnalyzer encontrou $($achados.Count) violacao(oes)."
             exit 1
           }
-          Write-Host 'PSScriptAnalyzer concluido sem erros.'
+          Write-Host "PSScriptAnalyzer concluido com 0 violacoes ($($arquivos.Count) arquivos)."
 
       - name: Executar testes do instalador (Pester)
         shell: pwsh
         run: |
           $teste = 'tests/installer.Tests.ps1'
-          if (-not (Test-Path -Path $teste)) {
-            Write-Host "Arquivo $teste nao encontrado. Etapa ignorada."
-            exit 0
-          }
+          if (-not (Test-Path -Path $teste)) { Write-Host "Arquivo $teste nao encontrado."; exit 0 }
           Import-Module Pester -MinimumVersion 5.0.0 -Force
           Invoke-Pester -Path $teste -CI

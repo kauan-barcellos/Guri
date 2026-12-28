@@ -18,21 +18,21 @@ function Get-GuriUserContext {
         $isSystem = ($id.User.Value -eq "S-1-5-18")
         $pr = New-Object Security.Principal.WindowsPrincipal($id)
         $isAdmin = $pr.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-    } catch {}
+    } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "WindowsIdentity: $m" }
     $driveRoot = ([System.IO.Path]::GetPathRoot($homeDir)).TrimEnd('\', ':')
     $freeGb = $null
     if ($driveRoot) {
         try {
             $d = Get-PSDrive -Name $driveRoot -ErrorAction SilentlyContinue
             if ($d -and $null -ne $d.Free) { $freeGb = [Math]::Round($d.Free / 1GB, 1) }
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "Get-PSDrive: $m" }
     }
     $commit = "local"
     if ((Test-Path (Join-Path $cfgDir ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         try {
             $c = (& git -C $cfgDir rev-parse --short HEAD 2>$null | Select-Object -First 1)
             if ($c) { $commit = [string]$c.Trim() }
-        } catch {}
+        } catch { $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }; Write-Verbose "git rev-parse: $m" }
     }
     return [PSCustomObject]@{
         UserName     = $user
@@ -84,6 +84,7 @@ function Write-FileAtomic {
         [Parameter(Mandatory = $true)][string]$Content,
         [switch]$ValidateJson,
         [switch]$ValidateAst,
+        [switch]$NoBackup,
         [int]$KeepBackups = 5
     )
     $dir = Split-Path -Parent $Path
@@ -104,7 +105,9 @@ function Write-FileAtomic {
                 throw "AST invalido antes da gravacao atomica: $($errors[0].Message)"
             }
         }
-        Backup-FileOnce -FilePath $Path -KeepLast $KeepBackups
+        if (-not $NoBackup) {
+            Backup-FileOnce -FilePath $Path -KeepLast $KeepBackups
+        }
         Move-Item -LiteralPath $tmpPath -Destination $Path -Force
     } catch {
         Remove-Item -LiteralPath $tmpPath -Force -ErrorAction SilentlyContinue
@@ -112,8 +115,44 @@ function Write-FileAtomic {
     }
 }
 
+function Invoke-GuriLogRotation {
+    param(
+        [Parameter(Mandatory = $true)][string]$LogDir,
+        [int]$KeepPairs = 14,
+        [string[]]$ExcludePaths = @()
+    )
+    if (-not (Test-Path -LiteralPath $LogDir)) { return }
+    try {
+        $excludeBases = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        foreach ($ep in $ExcludePaths) {
+            if (-not [string]::IsNullOrWhiteSpace($ep)) {
+                $null = $excludeBases.Add([System.IO.Path]::GetFileNameWithoutExtension($ep))
+            }
+        }
+        $files = @(Get-ChildItem -LiteralPath $LogDir -File -ErrorAction SilentlyContinue | Where-Object {
+            ($_.Name -like "install_*.log" -or $_.Name -like "install_*.jsonl") -and
+            (-not $excludeBases.Contains($_.BaseName))
+        })
+        $groups = @($files | Group-Object BaseName | Sort-Object -Property @{
+            Expression = { ($_.Group | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum }; Descending = $true
+        }, @{
+            Expression = { $_.Name }; Descending = $true
+        })
+        if ($groups.Count -gt $KeepPairs) {
+            foreach ($g in ($groups | Select-Object -Skip $KeepPairs)) {
+                foreach ($f in $g.Group) {
+                    Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+                }
+            }
+        }
+    } catch {
+        $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+        Write-Verbose "Rotacao de logs: $m"
+    }
+}
+
 function Start-GuriLogging {
-    param([string]$LogDir, [switch]$SkipTranscript)
+    param([string]$LogDir, [switch]$SkipTranscript, [int]$KeepPairs = 15)
     $script:GuriTranscriptStarted = $false
     $script:GuriTranscriptPath = $null
     $script:GuriJsonlPath = $null
@@ -125,14 +164,22 @@ function Start-GuriLogging {
         $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
         $script:GuriTranscriptPath = Join-Path $LogDir "install_$stamp.log"
         $script:GuriJsonlPath = Join-Path $LogDir "install_$stamp.jsonl"
+        $keepBefore = [Math]::Max(0, $KeepPairs - 1)
+        Invoke-GuriLogRotation -LogDir $LogDir -KeepPairs $keepBefore -ExcludePaths @($script:GuriTranscriptPath, $script:GuriJsonlPath)
         Start-Transcript -Path $script:GuriTranscriptPath -Append | Out-Null
         $script:GuriTranscriptStarted = $true
-    } catch {}
+    } catch {
+        $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+        Write-Verbose "Start-GuriLogging: $m"
+    }
 }
 
 function Stop-GuriLogging {
     if ((Get-Variable -Name GuriTranscriptStarted -Scope Script -ErrorAction SilentlyContinue) -and $script:GuriTranscriptStarted) {
-        try { Stop-Transcript | Out-Null } catch {}
+        try { Stop-Transcript | Out-Null } catch {
+            $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+            Write-Verbose "Stop-GuriLogging: $m"
+        }
         $script:GuriTranscriptStarted = $false
     }
 }
@@ -159,7 +206,10 @@ function Write-GuriEvent {
         $line = ($ev | ConvertTo-Json -Compress) + "`n"
         $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         [System.IO.File]::AppendAllText($jp, $line, $utf8NoBom)
-    } catch {}
+    } catch {
+        $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+        Write-Verbose "Write-GuriEvent: $m"
+    }
 }
 
 function Add-SummaryEntry {
@@ -199,8 +249,14 @@ function Acquire-GuriLock {
 function Release-GuriLock {
     param($Mutex)
     if ($null -ne $Mutex) {
-        try { $Mutex.ReleaseMutex() } catch {}
-        try { $Mutex.Dispose() } catch {}
+        try { $Mutex.ReleaseMutex() } catch {
+            $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+            Write-Verbose "ReleaseMutex: $m"
+        }
+        try { $Mutex.Dispose() } catch {
+            $m = if ($_.Exception) { $_.Exception.Message } else { "$_" }
+            Write-Verbose "DisposeMutex: $m"
+        }
     }
 }
 
@@ -231,7 +287,7 @@ function Save-GuriCheckpoint {
     $map = Get-GuriCheckpoint -LogDir $LogDir
     $map[$StepKey] = $Status
     $obj = [PSCustomObject]$map
-    Write-FileAtomic -Path $cp -Content (($obj | ConvertTo-Json -Depth 5) + "`n") -ValidateJson -KeepBackups 1
+    Write-FileAtomic -Path $cp -Content (($obj | ConvertTo-Json -Depth 5) + "`n") -ValidateJson -NoBackup
 }
 
 function Clear-GuriCheckpoint {
