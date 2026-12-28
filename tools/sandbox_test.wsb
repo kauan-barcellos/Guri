@@ -1,0 +1,15 @@
+<!-- Template de teste do instalador no Windows Sandbox. -->
+<!-- Recomendado: execute tools\run_sandbox.ps1 para preencher HostFolder dinamicamente. -->
+<Configuration>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder>
+      <HostFolder>C:\GuriRepo_HOST</HostFolder>
+      <SandboxFolder>C:\GuriRepo</SandboxFolder>
+      <ReadOnly>true</ReadOnly>
+    </MappedFolder>
+  </MappedFolders>
+  <LogonCommand>
+    <Command>powershell -ExecutionPolicy Bypass -NoProfile -File "C:\GuriRepo\tools\sandbox_bootstrap.ps1"</Command>
+  </LogonCommand>
+</Configuration>

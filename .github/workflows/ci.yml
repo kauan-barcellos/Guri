@@ -26,3 +26,57 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  powershell-lint:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout do repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar PSScriptAnalyzer e Pester >= 5
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Analisar scripts PowerShell (PSScriptAnalyzer)
+        shell: pwsh
+        run: |
+          $alvos = @(
+            'instalar_guri.ps1',
+            'skills/guri-core/scripts/*.ps1',
+            'skills/guri-core/installer/*.ps1',
+            'skills/guri-core/terminal/*.ps1',
+            'tools/*.ps1'
+          )
+          $arquivos = foreach ($padrao in $alvos) {
+            if (Test-Path -Path $padrao) {
+              Get-Item -Path $padrao | Select-Object -ExpandProperty FullName
+            }
+          }
+          if (-not $arquivos) {
+            Write-Warning 'Nenhum script PowerShell encontrado para analise.'
+            exit 0
+          }
+          $achados = Invoke-ScriptAnalyzer -Path $arquivos -Severity Error,Warning
+          if ($achados) {
+            $achados | Format-Table -AutoSize RuleName, Severity, ScriptName, Line, Message
+          }
+          $erros = @($achados | Where-Object { $_.Severity -eq 'Error' })
+          if ($erros.Count -gt 0) {
+            Write-Error "PSScriptAnalyzer encontrou $($erros.Count) erro(s)."
+            exit 1
+          }
+          Write-Host 'PSScriptAnalyzer concluido sem erros.'
+
+      - name: Executar testes do instalador (Pester)
+        shell: pwsh
+        run: |
+          $teste = 'tests/installer.Tests.ps1'
+          if (-not (Test-Path -Path $teste)) {
+            Write-Host "Arquivo $teste nao encontrado. Etapa ignorada."
+            exit 0
+          }
+          Import-Module Pester -MinimumVersion 5.0.0 -Force
+          Invoke-Pester -Path $teste -CI

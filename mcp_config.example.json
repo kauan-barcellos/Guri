@@ -1,0 +1,46 @@
+{
+  "mcpServers": {
+    "kicad": {
+      "command": "node",
+      "args": [
+        "C:\\AI_Tools\\KiCAD-MCP-Server\\dist\\index.js"
+      ],
+      "env": {
+        "PYTHON_PATH": "C:\\AI_Tools\\KiCAD-MCP-Server\\venv\\Scripts\\python.exe",
+        "PYTHONPATH": "<KICAD_BIN>\\Lib\\site-packages",
+        "KICAD_CLI_PATH": "<KICAD_BIN>\\kicad-cli.exe",
+        "JAVA_HOME": "<JAVA_HOME>"
+      }
+    },
+    "freecad": {
+      "command": "<UVX_PATH>",
+      "args": [
+        "freecad-mcp",
+        "--freecadcmd",
+        "<FREECAD_CMD>"
+      ]
+    },
+    "excel": {
+      "command": "node",
+      "args": [
+        "<APPDATA>\\npm\\node_modules\\@sbroenne\\mcp-server-excel\\bin\\mcp-excel.js"
+      ]
+    },
+    "google-workspace": {
+      "command": "<UVX_PATH>",
+      "args": [
+        "workspace-mcp",
+        "--single-user",
+        "--tools",
+        "docs",
+        "drive",
+        "sheets",
+        "slides",
+        "forms"
+      ],
+      "env": {
+        "GOOGLE_CLIENT_SECRET_PATH": "<USERPROFILE>\\.gemini\\gdocs\\credentials.json"
+      }
+    }
+  }
+}

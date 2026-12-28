@@ -18,3 +18,6 @@ auth.json
 # Segredos locais
 .env
 .env.*
+
+# Configuracao local de MCPs (template em mcp_config.example.json)
+mcp_config.json

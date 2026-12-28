@@ -1,4 +1,5 @@
-﻿# =====================================================================
+﻿#Requires -Version 5.1
+# =====================================================================
 # Script de Instalacao e Configuracao do GURI no PowerShell
 # Uso:
 #   & "$HOME\.gemini\config\skills\guri-core\scripts\setup.ps1"
@@ -39,6 +40,7 @@ function guri {
     $configPath = "$HOME\.gemini\config"
 
     # 1. Compara ativamente com o repositorio remoto se houver Git
+    $guriUser = if (Test-Path Env:USERNAME) { [string]$env:USERNAME } else { "usuario" }
     if (Test-Path "$configPath\.git") {
         try {
             git -C "$configPath" fetch origin main --quiet 2>$null
@@ -47,7 +49,7 @@ function guri {
             $commitsAfrente = (git -C "$configPath" rev-list --count origin/main..HEAD 2>$null)
 
             if ($commitsAtras -and [int]$commitsAtras -gt 0) {
-                Write-Host "`n[*] Kauan, foram encontradas $commitsAtras atualizacao(oes) no GitHub:" -ForegroundColor Yellow
+                Write-Host "`n[*] $guriUser, foram encontradas $commitsAtras atualizacao(oes) no GitHub:" -ForegroundColor Yellow
                 $limit = [math]::Min([int]$commitsAtras, 5)
                 $logs = git -C "$configPath" log --oneline -n $limit HEAD..origin/main
                 foreach ($l in $logs) {
@@ -56,7 +58,7 @@ function guri {
                 git -C "$configPath" pull --quiet origin main 2>$null
                 Write-Host "[+] Cerebro do Guri sincronizado com sucesso!`n" -ForegroundColor Green
             } elseif ($commitsAfrente -and [int]$commitsAfrente -gt 0) {
-                Write-Host "`n[i] Kauan, esta maquina tem $commitsAfrente commit(s) local(is) pendente(s) de envio para o GitHub." -ForegroundColor DarkYellow
+                Write-Host "`n[i] $guriUser, esta maquina tem $commitsAfrente commit(s) local(is) pendente(s) de envio para o GitHub." -ForegroundColor DarkYellow
                 Write-Host "    Use 'guri-salvar' quando quiser subir suas alteracoes.`n" -ForegroundColor Gray
             }
         } catch {}
@@ -100,7 +102,8 @@ function guri-salvar {
         }
     }
 
-    Write-Host "`n[*] Kauan, iniciando auditoria e sincronizacao com o GitHub..." -ForegroundColor Yellow
+    $guriUser = if (Test-Path Env:USERNAME) { [string]$env:USERNAME } else { "usuario" }
+    Write-Host "`n[*] $guriUser, iniciando auditoria e sincronizacao com o GitHub..." -ForegroundColor Yellow
 
     # 1. Fetch para garantir estado atualizado das referencias remotas
     git -C "$configPath" fetch origin main --quiet 2>$null
@@ -126,10 +129,10 @@ function guri-salvar {
     $hashRemoto = (git -C "$configPath" rev-parse origin/main 2>$null)
 
     if ($hashLocal -and $hashRemoto -and ($hashLocal -eq $hashRemoto)) {
-        Write-Host "[OK] Kauan, auditoria confirmada: o GitHub esta 100% espelhado e em dia com esta maquina!" -ForegroundColor Green
+        Write-Host "[OK] $guriUser, auditoria confirmada: o GitHub esta 100% espelhado e em dia com esta maquina!" -ForegroundColor Green
         Write-Host "     Hash de sincronia: $($hashLocal.Substring(0, 7))`n" -ForegroundColor DarkGray
     } else {
-        Write-Host "[!] Kauan, atencao: foram identificadas divergencias entre local e remoto." -ForegroundColor Yellow
+        Write-Host "[!] $guriUser, atencao: foram identificadas divergencias entre local e remoto." -ForegroundColor Yellow
         Write-Host "    Local:  $hashLocal" -ForegroundColor Gray
         Write-Host "    Remoto: $hashRemoto" -ForegroundColor Gray
         Write-Host "    Execute 'git -C `"$configPath`" status' para inspecionar os detalhes.`n" -ForegroundColor Yellow
@@ -140,8 +143,23 @@ function guri-salvar {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     $conteudoPerfil = [System.IO.File]::ReadAllText($targetProfile, $utf8NoBom)
 
-    # 3. Atualizar o profile sem duplicar (preservando UTF-8 sem BOM)
+    function Backup-ProfileOnce {
+        param([string]$FilePath, [int]$KeepLast = 5)
+        if (-not (Test-Path -LiteralPath $FilePath)) { return }
+        if ((Get-Item -LiteralPath $FilePath).Length -eq 0) { return }
+        $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+        $bakPath = "$FilePath.bak.$stamp"
+        Copy-Item -LiteralPath $FilePath -Destination $bakPath -Force
+        $dir = Split-Path -Parent $FilePath
+        $base = Split-Path -Leaf $FilePath
+        $olds = Get-ChildItem -Path $dir -Filter "$base.bak.*" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -Skip $KeepLast
+        if ($olds) { $olds | Remove-Item -Force -ErrorAction SilentlyContinue }
+    }
+
+    # 3. Atualizar o profile sem duplicar (preservando UTF-8 sem BOM e backup previo)
     if ([string]::IsNullOrWhiteSpace($conteudoPerfil) -or $conteudoPerfil -notmatch "function guri\s*\{") {
+        Backup-ProfileOnce -FilePath $targetProfile
         $novoConteudo = if ([string]::IsNullOrEmpty($conteudoPerfil)) { $blocoGuri + "`n" } else { $conteudoPerfil.TrimEnd() + "`n`n" + $blocoGuri + "`n" }
         [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
         Write-Host "[+] Funcoes 'guri' e 'guri-salvar' adicionadas ao perfil do PowerShell!" -ForegroundColor Green
@@ -151,8 +169,13 @@ function guri-salvar {
         if ($conteudoPerfil -match $padrao) {
             $escapedBloco = $blocoGuri.Trim().Replace('$', '$$')
             $novoConteudo = $conteudoPerfil -replace $padrao, $escapedBloco
-            [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
-            Write-Host "[+] Perfil atualizado com sucesso!" -ForegroundColor Green
+            if ($novoConteudo -ne $conteudoPerfil) {
+                Backup-ProfileOnce -FilePath $targetProfile
+                [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
+                Write-Host "[+] Perfil atualizado com sucesso!" -ForegroundColor Green
+            } else {
+                Write-Host "[+] Perfil ja estava atualizado." -ForegroundColor Green
+            }
         } else {
             Write-Host "[!] Funcao 'guri' customizada detectada no perfil; mantida sem duplicar." -ForegroundColor Yellow
         }
@@ -168,6 +191,7 @@ if (Test-Path $_guriTerminal) {
 '@
     $conteudoPerfilAtual = [System.IO.File]::ReadAllText($targetProfile, $utf8NoBom)
     if ($conteudoPerfilAtual -notmatch "guri_terminal\.ps1") {
+        Backup-ProfileOnce -FilePath $targetProfile
         $novoConteudo = $conteudoPerfilAtual.TrimEnd() + "`n`n" + $blocoTerminal + "`n"
         [System.IO.File]::WriteAllText($targetProfile, $novoConteudo, $utf8NoBom)
         Write-Host "[+] Modulo guri_terminal.ps1 integrado ao perfil do PowerShell!" -ForegroundColor Green
