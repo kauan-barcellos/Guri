@@ -66,7 +66,7 @@ def run_git(repo_dir: Path, args: list[str], timeout: int = 5) -> tuple[int, str
     """Executa comando git retornando (returncode, stdout, stderr)."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo_dir), *args],
+            ["git", "-c", "core.fsmonitor=false", "-C", str(repo_dir), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

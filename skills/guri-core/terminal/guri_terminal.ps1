@@ -1,5 +1,5 @@
 # =====================================================================
-# GURI TERMINAL STACK — Integracao automatica das 10 ferramentas CLI
+# GURI TERMINAL STACK: Integracao automatica das 10 ferramentas CLI
 # Starship | Zoxide | Atuin | fzf | fd | rg | bat | delta | lazygit | yazi
 # =====================================================================
 

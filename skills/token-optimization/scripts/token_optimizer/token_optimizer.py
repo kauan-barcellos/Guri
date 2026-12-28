@@ -53,8 +53,8 @@ class TokenOptimizer:
                     res = prune_json_payload(trimmed)
                     res["strategy"] = "JSON Pruner (Headroom)"
                     return res
-                except Exception:
-                    pass
+                except (ValueError, TypeError):
+                    pass  # nosec: fallback esperado para texto nao-JSON
 
             # Testa se é log de terminal (pytest, traceback, compiler)
             if any(term in trimmed.lower() for term in [

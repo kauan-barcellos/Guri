@@ -61,8 +61,8 @@ def inspect_repository(repo_url, target_dirs=None, output_file='repo_summary.md'
                     extracted_count += 1
                     if extracted_count >= 5:
                         break
-                except Exception:
-                    pass
+                except OSError as read_err:
+                    print(f"[repo-inspector] Aviso: falha ao ler {rel}: {read_err}")
         if extracted_count >= 5:
             break
 

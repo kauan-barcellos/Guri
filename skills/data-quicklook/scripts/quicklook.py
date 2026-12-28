@@ -6,6 +6,7 @@ def parse_data(file_path):
     headers = []
     rows = []
     delimiter = ','
+    skipped_rows = 0
     
     with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
         for line in f:
@@ -25,7 +26,9 @@ def parse_data(file_path):
                     vals = [float(p.strip().strip('"').replace(',', '.')) for p in parts]
                     rows.append(vals)
                 except ValueError:
-                    pass
+                    skipped_rows += 1
+    if skipped_rows:
+        print(f"[quicklook] Aviso: {skipped_rows} linha(s) nao numerica(s) ignorada(s).", file=sys.stderr)
     return headers, rows
 
 def calc_stats(series):
