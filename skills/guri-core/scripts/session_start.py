@@ -80,6 +80,9 @@ def build_startup_notice(payload: dict[str, object]) -> str:
 
     handoff = root / ".context" / "handoff.md"
     snapshot = root / ".context" / "auto_snapshot.md"
+    perfil_local = root / ".context" / "perfil_maquina.md"
+    if perfil_local.is_file():
+        notes.append("[Perfil local ativo] Leia .context/perfil_maquina.md antes de assumir usuario, conta MCP ou salvar memoria.")
     if handoff.is_file():
         summary = _extract_handoff_summary(handoff)
         if summary:
