@@ -78,17 +78,26 @@ def build_startup_notice(payload: dict[str, object]) -> str:
     root = _resolve_workspace_root(cwd)
     notes: list[str] = []
 
+    home_ctx = Path.home() / ".context"
     handoff = root / ".context" / "handoff.md"
     snapshot = root / ".context" / "auto_snapshot.md"
     perfil_local = root / ".context" / "perfil_maquina.md"
+    home_perfil = home_ctx / "perfil_maquina.md"
+    home_handoff = home_ctx / "handoff.md"
     if perfil_local.is_file():
         notes.append("[Perfil local ativo] Leia .context/perfil_maquina.md antes de assumir usuario, conta MCP ou salvar memoria.")
+    elif home_perfil.is_file():
+        notes.append(f"[Perfil local ativo] Leia {home_perfil} antes de assumir usuario, conta MCP ou salvar memoria.")
     if handoff.is_file():
         summary = _extract_handoff_summary(handoff)
         if summary:
             notes.append(f"[Handoff ativo em {handoff.name}] " + " | ".join(summary))
     elif snapshot.is_file():
         notes.append(f"[Auto-snapshot disponivel em {snapshot.relative_to(root).as_posix()}]")
+    elif home_handoff.is_file() and home_handoff.resolve() != handoff.resolve():
+        summary = _extract_handoff_summary(home_handoff)
+        if summary:
+            notes.append(f"[Handoff global em {home_handoff}] " + " | ".join(summary))
 
     if (CONFIG_DIR / ".git").exists():
         rc, status = _run_git(CONFIG_DIR, ["status", "--porcelain"])
